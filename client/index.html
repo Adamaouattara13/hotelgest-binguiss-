@@ -138,7 +138,6 @@
                 <button class="filter-pill" onclick="filtrerMenu('accompagnements', this)">Accompagnements</button>
                 <button class="filter-pill" onclick="filtrerMenu('boissons', this)">Boissons</button>
                 <button class="filter-pill" onclick="filtrerMenu('desserts', this)">Desserts</button>
-                <button class="filter-pill" onclick="filtrerMenu('chambres', this)">Chambres</button>
             </div>
 
             <!-- Grille des articles du menu -->
@@ -229,6 +228,28 @@
                             </div>
                         </div>
 
+                        <div class="room-card" onclick="selectionnerChambre('Chambre confort N° 101 bis', 30000, this)">
+                            <div class="room-visual" onclick="event.stopPropagation(); ouvrirVisionneuseImage('images/101.png', 'Chambre confort N° 101 bis')">
+                                <img loading="lazy" src="images/101.png" alt="Chambre confort N° 101 bis" onerror="this.src='images/chambre.png'">
+                            </div>
+                            <div class="room-info">
+                                <h4 class="room-name">Chambre confort N° 101 bis</h4>
+                                <div class="room-price">30 000 F / nuit</div>
+                                <span class="badge-status">Libre</span>
+                            </div>
+                        </div>
+
+                        <div class="room-card" onclick="selectionnerChambre('Suite N° 101 (Vue intérieure & douche)', 60000, this)">
+                            <div class="room-visual" onclick="event.stopPropagation(); ouvrirVisionneuseImage('images/101img2.png', 'Suite N° 101 — Vue intérieure')">
+                                <img loading="lazy" src="images/101img2.png" alt="Suite N° 101 vue intérieure" onerror="this.src='images/101img.png'">
+                            </div>
+                            <div class="room-info">
+                                <h4 class="room-name">Suite N° 101 (Vue intérieure)</h4>
+                                <div class="room-price">60 000 F / nuit</div>
+                                <span class="badge-status">Libre</span>
+                            </div>
+                        </div>
+
                         <div class="room-card" onclick="selectionnerChambre('Chambre standard confort', 25000, this)">
                             <div class="room-visual" onclick="event.stopPropagation(); ouvrirVisionneuseImage('images/couloir des chambres.png', 'Chambre standard confort')">
                                 <img loading="lazy" src="images/couloir des chambres.png" alt="Chambre standard" onerror="this.src='images/101.png'">
@@ -237,6 +258,17 @@
                                 <h4 class="room-name">Chambre standard confort</h4>
                                 <div class="room-price">25 000 F / nuit</div>
                                 <span class="badge-status">Libre</span>
+                            </div>
+                        </div>
+
+                        <div class="room-card" onclick="ouvrirVisionneuseImage('images/wc.png', 'Salle de bain & Douche')">
+                            <div class="room-visual">
+                                <img loading="lazy" src="images/wc.png" alt="Salle de bain & Douche">
+                            </div>
+                            <div class="room-info">
+                                <h4 class="room-name">Salle de bain &amp; Douche</h4>
+                                <div class="room-price">Équipement des chambres</div>
+                                <span class="badge-status">Voir en grand</span>
                             </div>
                         </div>
                     </div>

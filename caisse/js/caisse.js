@@ -28,6 +28,7 @@ function ouvrirSessionLocale(role) {
         afficherEcran('caisse');
     }
     chargerCommandesDepuisBackend();
+    chargerReservationsDepuisBackend();
 }
 
 function fermerSessionLocale(message) {
@@ -1513,5 +1514,8 @@ afficherTables();
 afficherEcran('login');
 restaurerSession();
 
-// Synchronisation automatique des commandes toutes les 5 secondes (uniquement si connecté)
-setInterval(chargerCommandesDepuisBackend, 5000);
+// Synchronisation automatique des commandes et réservations toutes les 5 secondes (uniquement si connecté)
+setInterval(() => {
+    chargerCommandesDepuisBackend();
+    chargerReservationsDepuisBackend();
+}, 5000);
