@@ -30,6 +30,9 @@
                 <div class="hero-brand-name">Le Binguiss</div>
                 <span class="hero-brand-badge">Gestion & Caisse</span>
             </div>
+            <div class="hero-logo-center">
+                <img src="/images/logo.png" alt="Logo Le Binguiss — Restaurant, Résidence, Plage" class="hero-logo-img">
+            </div>
         </div>
         <div class="form-pane">
             <div class="form-container">
@@ -125,7 +128,7 @@
                     <button type="button" class="filter-tab-btn" id="fTab-emporter" onclick="filtrerCommandes('emporter')">À emporter</button>
                     <button type="button" class="filter-tab-btn" id="fTab-livraison" onclick="filtrerCommandes('livraison')">Livraison</button>
                     <button type="button" class="filter-tab-btn" id="fTab-adistance" onclick="filtrerCommandes('adistance')">À distance</button>
-                    <button type="button" class="btn-nouvelle-commande">+ Nouvelle commande</button>
+                    <button type="button" class="btn-nouvelle-commande" onclick="ouvrirModalNouvelleCommande()">+ Nouvelle commande</button>
                 </div>
 
                 <div class="commandes-table-wrapper">
@@ -192,6 +195,29 @@
                         <button type="button" class="btn-booking btn-checkin" onclick="actionCheckIn()">Check-in</button>
                         <button type="button" class="btn-booking btn-checkout" onclick="actionCheckOut()">Check-out</button>
                     </div>
+                </div>
+
+                <!-- Réservations en direct (Site Web & Sur place) -->
+                <div class="commandes-table-wrapper" style="margin-top:20px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px 8px;">
+                        <h3 style="font-size:1rem;font-weight:800;color:var(--text-main);">Réservations enregistrées (Site web &amp; Sur place)</h3>
+                        <button type="button" class="btn-stock-modifier" onclick="chargerReservationsDepuisBackend()">Actualiser</button>
+                    </div>
+                    <table class="commandes-table">
+                        <thead>
+                            <tr>
+                                <th>Client</th>
+                                <th>Type</th>
+                                <th>Détail (Chambre / Table)</th>
+                                <th>Dates</th>
+                                <th>Statut</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reservationsLiveTbody">
+                            <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:18px;">Connectez-vous pour charger les réservations.</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
@@ -412,6 +438,7 @@
                 <nav class="sidebar-nav" style="margin-top:16px;">
                     <div class="gerant-nav-item active" id="gNavDashboard" onclick="changerOngletGerant('dashboard')"><span>Tableau de bord</span></div>
                     <div class="gerant-nav-item" id="gNavStock" onclick="changerOngletGerant('stock')"><span>Stock</span></div>
+                    <div class="gerant-nav-item" id="gNavMenuPhotos" onclick="changerOngletGerant('menu')"><span>Menu &amp; Photos</span></div>
                     <div class="gerant-nav-item" id="gNavRapports" onclick="changerOngletGerant('rapports')"><span>Rapports</span></div>
                 </nav>
             </div>
@@ -535,6 +562,19 @@
                 </div>
             </div>
 
+            <!-- GESTION DES PHOTOS DU MENU (GERANT) -->
+            <div class="gerant-screen" id="gScreenMenuPhotos">
+                <div class="gerant-stock-header">
+                    <div>
+                        <h1 class="page-title">Menu &amp; Photos des plats</h1>
+                        <p class="page-subtitle">Remplacez la photo de n'importe quel plat : elle est aussitôt mise à jour sur le site client.</p>
+                    </div>
+                    <input type="text" id="gMenuSearch" class="modal-input" style="max-width:260px;" placeholder="Rechercher un plat..." oninput="afficherMenuPhotosGerant()">
+                </div>
+
+                <div class="menu-photos-grid" id="gMenuPhotosGrid"></div>
+            </div>
+
             <!-- RAPPORTS -->
             <div class="gerant-screen" id="gScreenRapports">
                 <div class="periode-bar">
@@ -619,6 +659,105 @@
             <div class="modal-produit-actions">
                 <button class="btn-produit-cancel" onclick="fermerModalAjouterProduit()">Annuler</button>
                 <button class="btn-produit-ajouter" onclick="confirmerAjoutProduit()">Ajouter</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL : NOUVELLE COMMANDE SUR PLACE / À EMPORTER -->
+    <div class="modal-produit-overlay" id="modalNouvelleCommande" onclick="fermerModalNouvelleCommande(event)">
+        <div class="modal-produit-box modal-large" onclick="event.stopPropagation()">
+            <h3 class="modal-produit-title">Nouvelle commande sur place</h3>
+            <p class="modal-produit-desc">Enregistrez une commande prise au restaurant ou à emporter.</p>
+
+            <div class="modal-produit-row">
+                <div class="input-group" style="margin-bottom:12px;">
+                    <label class="input-label modal-label" for="cmdSurPlaceType">Type</label>
+                    <select id="cmdSurPlaceType" class="modal-input">
+                        <option value="sur_place">Sur place (Table / Parasol)</option>
+                        <option value="emporter">À emporter</option>
+                    </select>
+                </div>
+                <div class="input-group" style="margin-bottom:12px;">
+                    <label class="input-label modal-label" for="cmdSurPlaceClient">Table ou nom du client</label>
+                    <input type="text" id="cmdSurPlaceClient" class="modal-input" placeholder="Ex : Table 4 ou Koné">
+                </div>
+            </div>
+
+            <div class="input-group" style="margin-bottom:12px;">
+                <label class="input-label modal-label" for="cmdSurPlaceTel">Téléphone (optionnel sur place)</label>
+                <input type="tel" id="cmdSurPlaceTel" class="modal-input" placeholder="Ex : 07 00 00 00 00">
+            </div>
+
+            <div class="input-group" style="margin-bottom:8px;">
+                <label class="input-label modal-label" for="cmdMenuRecherche">Choisir les plats</label>
+                <input type="text" id="cmdMenuRecherche" class="modal-input" placeholder="Filtrer le menu (ex: poulet, alloco, bissap)..." oninput="afficherMenuModalCommande()">
+            </div>
+
+            <div class="cmd-menu-liste" id="cmdMenuListe"></div>
+
+            <div class="cmd-modal-total-bar">
+                <span>Total calculé :</span>
+                <strong id="cmdSurPlaceTotal">0 F</strong>
+            </div>
+
+            <div class="modal-produit-actions">
+                <button type="button" class="btn-produit-cancel" onclick="fermerModalNouvelleCommande()">Annuler</button>
+                <button type="button" class="btn-produit-ajouter" onclick="validerNouvelleCommandeSurPlace()">Enregistrer la commande</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL : NOUVELLE RÉSERVATION / PRISE DE CHAMBRE SUR PLACE -->
+    <div class="modal-produit-overlay" id="modalNouvelleReservation" onclick="fermerModalNouvelleReservation(event)">
+        <div class="modal-produit-box" onclick="event.stopPropagation()">
+            <h3 class="modal-produit-title">Nouvelle réservation sur place</h3>
+            <p class="modal-produit-desc">Chambre ou table prise directement à la réception.</p>
+
+            <div class="modal-produit-row">
+                <div class="input-group" style="margin-bottom:12px;">
+                    <label class="input-label modal-label" for="resSurPlaceType">Type</label>
+                    <select id="resSurPlaceType" class="modal-input">
+                        <option value="chambre">Chambre hôtel</option>
+                        <option value="table">Table restaurant</option>
+                    </select>
+                </div>
+                <div class="input-group" style="margin-bottom:12px;">
+                    <label class="input-label modal-label" for="resSurPlaceDetail">Chambre / Emplacement</label>
+                    <select id="resSurPlaceDetail" class="modal-input">
+                        <option value="Chambre vue mer (35 000 F/nuit)">Chambre vue mer</option>
+                        <option value="Suite mer prestige N° 101 (60 000 F/nuit)">Suite mer prestige N° 101</option>
+                        <option value="Chambre standard confort (25 000 F/nuit)">Chambre standard confort</option>
+                        <option value="Chambre confort N° 101 bis (30 000 F/nuit)">Chambre confort N° 101 bis</option>
+                        <option value="Terrasse panoramique vue mer">Table — Terrasse vue mer</option>
+                        <option value="Paillote de plage privée">Table — Paillote de plage</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group" style="margin-bottom:12px;">
+                <label class="input-label modal-label" for="resSurPlaceNom">Nom du client</label>
+                <input type="text" id="resSurPlaceNom" class="modal-input" placeholder="Ex : M. Bamba">
+            </div>
+
+            <div class="input-group" style="margin-bottom:12px;">
+                <label class="input-label modal-label" for="resSurPlaceTel">Téléphone</label>
+                <input type="tel" id="resSurPlaceTel" class="modal-input" placeholder="Ex : 07 12 34 56 78">
+            </div>
+
+            <div class="modal-produit-row">
+                <div class="input-group" style="margin-bottom:16px;">
+                    <label class="input-label modal-label" for="resSurPlaceArrivee">Arrivée</label>
+                    <input type="date" id="resSurPlaceArrivee" class="modal-input">
+                </div>
+                <div class="input-group" style="margin-bottom:16px;">
+                    <label class="input-label modal-label" for="resSurPlaceDepart">Départ</label>
+                    <input type="date" id="resSurPlaceDepart" class="modal-input">
+                </div>
+            </div>
+
+            <div class="modal-produit-actions">
+                <button type="button" class="btn-produit-cancel" onclick="fermerModalNouvelleReservation()">Annuler</button>
+                <button type="button" class="btn-produit-ajouter" onclick="validerNouvelleReservationSurPlace()">Enregistrer</button>
             </div>
         </div>
     </div>

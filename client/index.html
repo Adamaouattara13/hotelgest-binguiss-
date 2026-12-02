@@ -37,7 +37,8 @@
 
                 <div class="header-actions">
                     <button class="header-cart-btn" onclick="naviguerVers('commande')">
-                        <span>🛒 Panier</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                        <span>Panier</span>
                         <span class="header-cart-badge" id="headerCartCount">0</span>
                     </button>
                 </div>
@@ -76,30 +77,44 @@
                 </div>
             </div>
 
-            <!-- Galerie Photos Réelles du Client (Plage, Espace & Chambres) -->
+            <!-- Galerie Photos Réelles du Client (Plage, Espace, Chambres & Douche) -->
             <div style="margin-top: 24px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
                     <h3 style="font-size:16px; font-weight:800; color:var(--navy);">Le cadre en images</h3>
-                    <span style="font-size:12px; color:var(--gold-hover); font-weight:700;">Grand-Bassam · Face à la mer</span>
+                    <span style="font-size:12px; color:var(--gold-hover); font-weight:700;">Touchez une photo pour l'agrandir</span>
                 </div>
-                <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;">
-                    <div style="border-radius:14px; overflow:hidden; height:105px; box-shadow:var(--shadow-sm); border:1px solid var(--border-color);" title="Terrasse Restaurant">
-                        <img loading="lazy" src="images/place.png" alt="Terrasse Le Binguiss" style="width:100%; height:100%; object-fit:cover;">
+                <div class="gallery-grid" id="accueilGallery">
+                    <div class="gallery-card" onclick="ouvrirVisionneuse(0)">
+                        <img loading="lazy" src="images/place.png" alt="Terrasse Restaurant">
+                        <span class="gallery-caption">Terrasse</span>
                     </div>
-                    <div style="border-radius:14px; overflow:hidden; height:105px; box-shadow:var(--shadow-sm); border:1px solid var(--border-color);" title="Plage">
-                        <img loading="lazy" src="images/plages.png" alt="Plage face à la mer" style="width:100%; height:100%; object-fit:cover;">
+                    <div class="gallery-card" onclick="ouvrirVisionneuse(1)">
+                        <img loading="lazy" src="images/plages.png" alt="Plage face à la mer">
+                        <span class="gallery-caption">Plage</span>
                     </div>
-                    <div style="border-radius:14px; overflow:hidden; height:105px; box-shadow:var(--shadow-sm); border:1px solid var(--border-color);" title="Chambre vue mer">
-                        <img loading="lazy" src="images/chambre.png" alt="Chambre hôtel" style="width:100%; height:100%; object-fit:cover;">
+                    <div class="gallery-card" onclick="ouvrirVisionneuse(2)">
+                        <img loading="lazy" src="images/chambre.png" alt="Chambre vue mer">
+                        <span class="gallery-caption">Chambre vue mer</span>
                     </div>
-                    <div style="border-radius:14px; overflow:hidden; height:105px; box-shadow:var(--shadow-sm); border:1px solid var(--border-color);" title="Suite 101">
-                        <img loading="lazy" src="images/101img.png" alt="Suite mer N° 101" style="width:100%; height:100%; object-fit:cover;">
+                    <div class="gallery-card" onclick="ouvrirVisionneuse(3)">
+                        <img loading="lazy" src="images/101img.png" alt="Suite mer N° 101">
+                        <span class="gallery-caption">Suite 101</span>
                     </div>
-                    <div style="border-radius:14px; overflow:hidden; height:105px; box-shadow:var(--shadow-sm); border:1px solid var(--border-color);" title="Paillotes bord de mer">
-                        <img loading="lazy" src="images/place4.png" alt="Paillote de plage" style="width:100%; height:100%; object-fit:cover;">
+                    <div class="gallery-card" onclick="ouvrirVisionneuse(4)">
+                        <img loading="lazy" src="images/wc.png" alt="Salle de bain & Douche">
+                        <span class="gallery-caption">Douche</span>
                     </div>
-                    <div style="border-radius:14px; overflow:hidden; height:105px; box-shadow:var(--shadow-sm); border:1px solid var(--border-color);" title="Plage et cocotiers">
-                        <img loading="lazy" src="images/plage2.png" alt="Plage et cocotiers" style="width:100%; height:100%; object-fit:cover;">
+                    <div class="gallery-card" onclick="ouvrirVisionneuse(5)">
+                        <img loading="lazy" src="images/101.png" alt="Chambre confort N° 101 bis">
+                        <span class="gallery-caption">Chambre 101 bis</span>
+                    </div>
+                    <div class="gallery-card" onclick="ouvrirVisionneuse(6)">
+                        <img loading="lazy" src="images/place4.png" alt="Paillotes bord de mer">
+                        <span class="gallery-caption">Paillotes</span>
+                    </div>
+                    <div class="gallery-card" onclick="ouvrirVisionneuse(7)">
+                        <img loading="lazy" src="images/plage2.png" alt="Plage et cocotiers">
+                        <span class="gallery-caption">Cocotiers</span>
                     </div>
                 </div>
             </div>
@@ -193,7 +208,7 @@
                     <h3 class="section-subtitle" id="labelDispoTitle">Chambres disponibles</h3>
                     <div class="rooms-list" id="roomsContainer">
                         <div class="room-card selected" onclick="selectionnerChambre('Chambre vue mer', 35000, this)">
-                            <div class="room-visual">
+                            <div class="room-visual" onclick="event.stopPropagation(); ouvrirVisionneuseImage('images/chambre.png', 'Chambre vue mer')">
                                 <img loading="lazy" src="images/chambre.png" alt="Chambre vue mer" onerror="this.src='images/couloir des chambres.png'">
                             </div>
                             <div class="room-info">
@@ -204,7 +219,7 @@
                         </div>
 
                         <div class="room-card" onclick="selectionnerChambre('Suite mer prestige (N° 101)', 60000, this)">
-                            <div class="room-visual">
+                            <div class="room-visual" onclick="event.stopPropagation(); ouvrirVisionneuseImage('images/101img.png', 'Suite mer prestige (N° 101)')">
                                 <img loading="lazy" src="images/101img.png" alt="Suite mer N° 101" onerror="this.src='images/chambre.png'">
                             </div>
                             <div class="room-info">
@@ -215,7 +230,7 @@
                         </div>
 
                         <div class="room-card" onclick="selectionnerChambre('Chambre standard confort', 25000, this)">
-                            <div class="room-visual">
+                            <div class="room-visual" onclick="event.stopPropagation(); ouvrirVisionneuseImage('images/couloir des chambres.png', 'Chambre standard confort')">
                                 <img loading="lazy" src="images/couloir des chambres.png" alt="Chambre standard" onerror="this.src='images/101.png'">
                             </div>
                             <div class="room-info">
@@ -315,7 +330,7 @@
         <!-- ── BARRE FLOTTANTE PANIER (ÉCRAN 8 DE LA MAQUETTE) ── -->
         <div class="floating-cart-bar" id="floatingCartBar" onclick="naviguerVers('commande')">
             <div class="cart-bar-left">
-                <span>🛒</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
                 <span id="floatingCartText">Voir le panier · 2 articles</span>
             </div>
             <div class="cart-bar-right" id="floatingCartTotal">11 000 F</div>
@@ -342,6 +357,17 @@
             </button>
         </nav>
 
+    </div>
+
+    <!-- VISIONNEUSE PHOTO EN GRAND (LIGHTBOX) -->
+    <div class="lightbox-overlay" id="photoLightbox" onclick="fermerVisionneuse(event)">
+        <button type="button" class="lightbox-close" onclick="fermerVisionneuse()" aria-label="Fermer">✕</button>
+        <button type="button" class="lightbox-nav prev" onclick="naviguerVisionneuse(-1, event)" aria-label="Photo précédente">‹</button>
+        <div class="lightbox-content" onclick="event.stopPropagation()">
+            <img id="lightboxImg" src="" alt="">
+            <div class="lightbox-caption" id="lightboxCaption"></div>
+        </div>
+        <button type="button" class="lightbox-nav next" onclick="naviguerVisionneuse(1, event)" aria-label="Photo suivante">›</button>
     </div>
 
     <!-- NOTIFICATION TOAST -->

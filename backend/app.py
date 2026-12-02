@@ -1,4 +1,4 @@
-﻿from dotenv import load_dotenv
+from dotenv import load_dotenv
 load_dotenv()
 """
 Backend Flask pour Le Binguiss (Restaurant & Hôtel à Grand-Bassam)
@@ -537,6 +537,71 @@ def caisse_get_reservations():
     res = [dict(r) for r in cur.fetchall()]
     conn.close()
     return jsonify(res)
+
+
+@app.route("/api/caisse/reservations/<int:res_id>/statut", methods=["POST"])
+@acces_requis()
+def caisse_statut_reservation(res_id):
+    data = request.get_json() or {}
+    nouveau_statut = data.get("statut")
+    if nouveau_statut not in ("en_attente", "confirmee", "terminee", "annulee"):
+        return jsonify({"erreur": "Statut de réservation invalide."}), 400
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("UPDATE reservations SET statut = ? WHERE id = ?;", (nouveau_statut, res_id))
+    conn.commit()
+    conn.close()
+    return jsonify({"succes": True, "id": res_id, "statut": nouveau_statut})
+
+
+# Liste complète du menu pour la caisse et le gérant (inclut photos et disponibilité)
+@app.route("/api/caisse/menu", methods=["GET"])
+@acces_requis()
+def caisse_get_menu():
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM menu ORDER BY categorie, id;")
+    rows = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return jsonify(rows)
+
+
+# Réservé au GÉRANT : changer la photo d'un plat (affichée aussitôt sur le site client)
+EXTENSIONS_IMAGES = {".png", ".jpg", ".jpeg", ".webp"}
+
+
+@app.route("/api/caisse/menu/<int:plat_id>/photo", methods=["POST"])
+@acces_requis("gerant")
+def gerant_changer_photo_plat(plat_id):
+    if "photo" not in request.files:
+        return jsonify({"erreur": "Aucun fichier image envoyé."}), 400
+    fichier = request.files["photo"]
+    if not fichier or not fichier.filename:
+        return jsonify({"erreur": "Nom de fichier vide."}), 400
+
+    _, ext = os.path.splitext(fichier.filename.lower())
+    if ext not in EXTENSIONS_IMAGES:
+        return jsonify({"erreur": "Format non autorisé. Utilisez PNG, JPG ou WEBP."}), 400
+
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("SELECT id FROM menu WHERE id = ?;", (plat_id,))
+    if not cur.fetchone():
+        conn.close()
+        return jsonify({"erreur": "Plat introuvable."}), 404
+
+    dossier_plats = os.path.join(CLIENT_DIR, "images", "plats")
+    os.makedirs(dossier_plats, exist_ok=True)
+    nom_fichier = f"plat_{plat_id}_{int(time.time())}{ext}"
+    chemin_complet = os.path.join(dossier_plats, nom_fichier)
+    fichier.save(chemin_complet)
+
+    chemin_relatif = f"images/plats/{nom_fichier}"
+    cur.execute("UPDATE menu SET img = ? WHERE id = ?;", (chemin_relatif, plat_id))
+    conn.commit()
+    conn.close()
+
+    return jsonify({"succes": True, "plat_id": plat_id, "img": chemin_relatif})
 
 
 # Routes dédiées aux fichiers statiques de la Caisse

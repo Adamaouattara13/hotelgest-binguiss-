@@ -3,78 +3,78 @@
            ══════════════════════════════════════════════════════════ */
         let CATALOGUE = [
             // ── PLATS (POISSONS, VIANDES & PÂTES) ──
-            { id: 1, nom: "Capitaine / Bar / Daurade Braisé", desc: "Poisson frais du jour braisé avec alloco", prix: 8000, categorie: "plats", emoji: "🐟", img: "images/poisson_braise.jpg" },
-            { id: 2, nom: "Poulet Braisé ou Kedjénou (Demi)", desc: "Recette traditionnelle ivoirienne mijotée", prix: 4000, categorie: "plats", emoji: "🍗", img: "images/poulet_kedjenou.jpg" },
-            { id: 3, nom: "Poulet Braisé ou Kedjénou (Entier)", desc: "Poulet entier assaisonné au canari", prix: 7000, categorie: "plats", emoji: "🍗", img: "images/poulet_kedjenou.jpg" },
-            { id: 4, nom: "Lapin Braisé ou Kedjénou (Demi)", desc: "Spécialité locale savoureuse", prix: 8500, categorie: "plats", emoji: "🍖", img: "images/menu.png" },
-            { id: 5, nom: "Lapin Braisé ou Kedjénou (Entier)", desc: "Plat généreux", prix: 15000, categorie: "plats", emoji: "🍖", img: "images/menu.png" },
-            { id: 6, nom: "Poulet Africain ou Pondeuse (Demi)", desc: "Saveur authentique", prix: 7500, categorie: "plats", emoji: "🍗", img: "images/poulet_kedjenou.jpg" },
-            { id: 7, nom: "Pintade Braisée ou Kedjénou (Demi)", desc: "Pintade braisée aux aromates", prix: 7500, categorie: "plats", emoji: "🍗", img: "images/poulet_kedjenou.jpg" },
-            { id: 8, nom: "Poulet Binguiss / Sauté", desc: "Recette signature de la maison", prix: 10000, categorie: "plats", emoji: "✨", img: "images/poulet_kedjenou.jpg" },
-            { id: 9, nom: "Brochettes de Filet de Bœuf", desc: "Viande tendre marinée et grillée", prix: 7000, categorie: "plats", emoji: "🍢", img: "images/menu.png" },
-            { id: 10, nom: "Filet de Bœuf (Sauce au choix)", desc: "Sauce poivre, roquefort ou échalote", prix: 10000, categorie: "plats", emoji: "🥩", img: "images/menu.png" },
-            { id: 11, nom: "Entrecôte Maître d'Hôtel", desc: "Grillée minute au beurre persillé", prix: 8000, categorie: "plats", emoji: "🥩", img: "images/menu.png" },
-            { id: 12, nom: "Sole Meunière", desc: "Sole fraîche dorée au beurre", prix: 8000, categorie: "plats", emoji: "🐟", img: "images/poisson_braise.jpg" },
-            { id: 13, nom: "Filet de Sole ou Mérou", desc: "Filet fondant", prix: 10000, categorie: "plats", emoji: "🐠", img: "images/poisson_braise.jpg" },
-            { id: 14, nom: "Brochettes de Mérou", desc: "Dés de mérou grillés aux oignons", prix: 8000, categorie: "plats", emoji: "🍢", img: "images/menu.png" },
-            { id: 15, nom: "Langouste Braisée", desc: "Grande langouste grillée au feu de bois", prix: 15000, categorie: "plats", emoji: "🦞", img: "images/menu.png" },
-            { id: 16, nom: "Gambas Braisée ou Sautée", desc: "Gambas fraîches relevées", prix: 14000, categorie: "plats", emoji: "🦐", img: "images/menu.png" },
-            { id: 17, nom: "Calamar Frit aux Légumes", desc: "Calamars croustillants sautés", prix: 7000, categorie: "plats", emoji: "🦑", img: "images/menu.png" },
-            { id: 18, nom: "Brochettes d'Escargots", desc: "Escargots géants épicés", prix: 7000, categorie: "plats", emoji: "🐌", img: "images/menu.png" },
-            { id: 19, nom: "Crabes de Mer Mayonnaise", desc: "Crabes frais décortiqués", prix: 8000, categorie: "plats", emoji: "🦀", img: "images/menu.png" },
-            { id: 20, nom: "Marmite du Pêcheur", desc: "Poissons et fruits de mer cuisinés", prix: 15000, categorie: "plats", emoji: "🍲", img: "images/menu.png" },
-            { id: 21, nom: "Spaghettis à la Milanaise", desc: "Sauce tomate maison & parmesan", prix: 5000, categorie: "plats", emoji: "🍝", img: "images/menu.png" },
-            { id: 22, nom: "Spaghettis à la Bolognaise", desc: "Bœuf haché mijoté aux herbes", prix: 6000, categorie: "plats", emoji: "🍝", img: "images/menu.png" },
-            { id: 23, nom: "Spaghettis aux Crevettes", desc: "Crevettes sautées à l'ail", prix: 7500, categorie: "plats", emoji: "🍝", img: "images/menu.png" },
-            { id: 24, nom: "Spaghettis aux Écrevisses", desc: "Spécialité aux écrevisses fraîches", prix: 8500, categorie: "plats", emoji: "🍝", img: "images/menu.png" },
+            { id: 1, nom: "Capitaine / Bar / Daurade Braisé", desc: "Poisson frais du jour braisé avec alloco", prix: 8000, categorie: "plats", emoji: "", img: "images/poisson_braise.jpg" },
+            { id: 2, nom: "Poulet Braisé ou Kedjénou (Demi)", desc: "Recette traditionnelle ivoirienne mijotée", prix: 4000, categorie: "plats", emoji: "", img: "images/poulet_kedjenou.jpg" },
+            { id: 3, nom: "Poulet Braisé ou Kedjénou (Entier)", desc: "Poulet entier assaisonné au canari", prix: 7000, categorie: "plats", emoji: "", img: "images/poulet_kedjenou.jpg" },
+            { id: 4, nom: "Lapin Braisé ou Kedjénou (Demi)", desc: "Spécialité locale savoureuse", prix: 8500, categorie: "plats", emoji: "", img: "images/menu.png" },
+            { id: 5, nom: "Lapin Braisé ou Kedjénou (Entier)", desc: "Plat généreux", prix: 15000, categorie: "plats", emoji: "", img: "images/menu.png" },
+            { id: 6, nom: "Poulet Africain ou Pondeuse (Demi)", desc: "Saveur authentique", prix: 7500, categorie: "plats", emoji: "", img: "images/poulet_kedjenou.jpg" },
+            { id: 7, nom: "Pintade Braisée ou Kedjénou (Demi)", desc: "Pintade braisée aux aromates", prix: 7500, categorie: "plats", emoji: "", img: "images/poulet_kedjenou.jpg" },
+            { id: 8, nom: "Poulet Binguiss / Sauté", desc: "Recette signature de la maison", prix: 10000, categorie: "plats", emoji: "", img: "images/poulet_kedjenou.jpg" },
+            { id: 9, nom: "Brochettes de Filet de Bœuf", desc: "Viande tendre marinée et grillée", prix: 7000, categorie: "plats", emoji: "", img: "images/menu.png" },
+            { id: 10, nom: "Filet de Bœuf (Sauce au choix)", desc: "Sauce poivre, roquefort ou échalote", prix: 10000, categorie: "plats", emoji: "", img: "images/menu.png" },
+            { id: 11, nom: "Entrecôte Maître d'Hôtel", desc: "Grillée minute au beurre persillé", prix: 8000, categorie: "plats", emoji: "", img: "images/menu.png" },
+            { id: 12, nom: "Sole Meunière", desc: "Sole fraîche dorée au beurre", prix: 8000, categorie: "plats", emoji: "", img: "images/poisson_braise.jpg" },
+            { id: 13, nom: "Filet de Sole ou Mérou", desc: "Filet fondant", prix: 10000, categorie: "plats", emoji: "", img: "images/poisson_braise.jpg" },
+            { id: 14, nom: "Brochettes de Mérou", desc: "Dés de mérou grillés aux oignons", prix: 8000, categorie: "plats", emoji: "", img: "images/menu.png" },
+            { id: 15, nom: "Langouste Braisée", desc: "Grande langouste grillée au feu de bois", prix: 15000, categorie: "plats", emoji: "", img: "images/menu.png" },
+            { id: 16, nom: "Gambas Braisée ou Sautée", desc: "Gambas fraîches relevées", prix: 14000, categorie: "plats", emoji: "", img: "images/menu.png" },
+            { id: 17, nom: "Calamar Frit aux Légumes", desc: "Calamars croustillants sautés", prix: 7000, categorie: "plats", emoji: "", img: "images/menu.png" },
+            { id: 18, nom: "Brochettes d'Escargots", desc: "Escargots géants épicés", prix: 7000, categorie: "plats", emoji: "", img: "images/menu.png" },
+            { id: 19, nom: "Crabes de Mer Mayonnaise", desc: "Crabes frais décortiqués", prix: 8000, categorie: "plats", emoji: "", img: "images/menu.png" },
+            { id: 20, nom: "Marmite du Pêcheur", desc: "Poissons et fruits de mer cuisinés", prix: 15000, categorie: "plats", emoji: "", img: "images/menu.png" },
+            { id: 21, nom: "Spaghettis à la Milanaise", desc: "Sauce tomate maison & parmesan", prix: 5000, categorie: "plats", emoji: "", img: "images/menu.png" },
+            { id: 22, nom: "Spaghettis à la Bolognaise", desc: "Bœuf haché mijoté aux herbes", prix: 6000, categorie: "plats", emoji: "", img: "images/menu.png" },
+            { id: 23, nom: "Spaghettis aux Crevettes", desc: "Crevettes sautées à l'ail", prix: 7500, categorie: "plats", emoji: "", img: "images/menu.png" },
+            { id: 24, nom: "Spaghettis aux Écrevisses", desc: "Spécialité aux écrevisses fraîches", prix: 8500, categorie: "plats", emoji: "", img: "images/menu.png" },
 
             // ── ENTRÉES ──
-            { id: 40, nom: "Avocat Crevettes", desc: "Avocat frais et crevettes sauce cocktail", prix: 6000, categorie: "entrees", emoji: "🥑", img: "images/menu.png" },
-            { id: 41, nom: "Salade Niçoise", desc: "Thon, œufs, légumes croquants", prix: 6000, categorie: "entrees", emoji: "🥗", img: "images/menu.png" },
-            { id: 42, nom: "Salade Composée", desc: "Mélange de crudités fraîches", prix: 3000, categorie: "entrees", emoji: "🥗", img: "images/menu.png" },
-            { id: 43, nom: "Salade de foie ou gésier", desc: "Gésiers de volailles confits tièdes", prix: 3500, categorie: "entrees", emoji: "🥗", img: "images/menu.png" },
-            { id: 44, nom: "Salade Verte", desc: "Salade du marché et vinaigrette", prix: 2500, categorie: "entrees", emoji: "🥬", img: "images/menu.png" },
-            { id: 45, nom: "Crevette Sautée", desc: "Crevettes sautées à l'ail et persil", prix: 6500, categorie: "entrees", emoji: "🍤", img: "images/menu.png" },
-            { id: 46, nom: "Beignets de Crevettes", desc: "Beignets dorés croustillants", prix: 6000, categorie: "entrees", emoji: "🍤", img: "images/menu.png" },
-            { id: 47, nom: "Cuisses de Grenouilles Sautées", desc: "Aux fines herbes", prix: 7000, categorie: "entrees", emoji: "🐸", img: "images/menu.png" },
-            { id: 48, nom: "Écrevisses Sautées", desc: "Écrevisses fraîches sautées", prix: 7000, categorie: "entrees", emoji: "🦐", img: "images/menu.png" },
-            { id: 49, nom: "Écrevisses Bassamoises", desc: "Spécialité locale de Grand-Bassam", prix: 8000, categorie: "entrees", emoji: "🦐", img: "images/menu.png" },
+            { id: 40, nom: "Avocat Crevettes", desc: "Avocat frais et crevettes sauce cocktail", prix: 6000, categorie: "entrees", emoji: "", img: "images/menu.png" },
+            { id: 41, nom: "Salade Niçoise", desc: "Thon, œufs, légumes croquants", prix: 6000, categorie: "entrees", emoji: "", img: "images/menu.png" },
+            { id: 42, nom: "Salade Composée", desc: "Mélange de crudités fraîches", prix: 3000, categorie: "entrees", emoji: "", img: "images/menu.png" },
+            { id: 43, nom: "Salade de foie ou gésier", desc: "Gésiers de volailles confits tièdes", prix: 3500, categorie: "entrees", emoji: "", img: "images/menu.png" },
+            { id: 44, nom: "Salade Verte", desc: "Salade du marché et vinaigrette", prix: 2500, categorie: "entrees", emoji: "", img: "images/menu.png" },
+            { id: 45, nom: "Crevette Sautée", desc: "Crevettes sautées à l'ail et persil", prix: 6500, categorie: "entrees", emoji: "", img: "images/menu.png" },
+            { id: 46, nom: "Beignets de Crevettes", desc: "Beignets dorés croustillants", prix: 6000, categorie: "entrees", emoji: "", img: "images/menu.png" },
+            { id: 47, nom: "Cuisses de Grenouilles Sautées", desc: "Aux fines herbes", prix: 7000, categorie: "entrees", emoji: "", img: "images/menu.png" },
+            { id: 48, nom: "Écrevisses Sautées", desc: "Écrevisses fraîches sautées", prix: 7000, categorie: "entrees", emoji: "", img: "images/menu.png" },
+            { id: 49, nom: "Écrevisses Bassamoises", desc: "Spécialité locale de Grand-Bassam", prix: 8000, categorie: "entrees", emoji: "", img: "images/menu.png" },
 
             // ── ACCOMPAGNEMENTS (VRAIS PRIX CLIENT) ──
-            { id: 60, nom: "Alloco", desc: "Bananes plantains frites bien dorées", prix: 1000, categorie: "accompagnements", emoji: "🍌", img: "images/alloco_dore.jpg" },
-            { id: 61, nom: "Attiéké", desc: "Semoule de manioc traditionnelle", prix: 1000, categorie: "accompagnements", emoji: "🍚", img: "images/menu.png" },
-            { id: 62, nom: "Frites de Pommes de Terre", desc: "Frites croustillantes maison", prix: 1000, categorie: "accompagnements", emoji: "🍟", img: "images/menu.png" },
-            { id: 63, nom: "Frites d'Ignames", desc: "Bâtonnets d'igname frits", prix: 1500, categorie: "accompagnements", emoji: "🍟", img: "images/menu.png" },
-            { id: 64, nom: "Frites de Patates Douces", desc: "Patates douces dorées", prix: 1500, categorie: "accompagnements", emoji: "🍠", img: "images/menu.png" },
-            { id: 65, nom: "Riz", desc: "Portion de riz blanc parfumé", prix: 1000, categorie: "accompagnements", emoji: "🍚", img: "images/menu.png" },
-            { id: 66, nom: "Haricot Vert", desc: "Haricots verts sautés au beurre", prix: 1500, categorie: "accompagnements", emoji: "🌱", img: "images/menu.png" },
-            { id: 67, nom: "Pommes de Terre Sautées aux Herbes", desc: "Pommes rissolées assaisonnées", prix: 2500, categorie: "accompagnements", emoji: "🥔", img: "images/menu.png" },
-            { id: 68, nom: "Pommes de Terre Vapeur", desc: "Pommes fondantes à la vapeur", prix: 1500, categorie: "accompagnements", emoji: "🥔", img: "images/menu.png" },
+            { id: 60, nom: "Alloco", desc: "Bananes plantains frites bien dorées", prix: 1000, categorie: "accompagnements", emoji: "", img: "images/alloco_dore.jpg" },
+            { id: 61, nom: "Attiéké", desc: "Semoule de manioc traditionnelle", prix: 1000, categorie: "accompagnements", emoji: "", img: "images/menu.png" },
+            { id: 62, nom: "Frites de Pommes de Terre", desc: "Frites croustillantes maison", prix: 1000, categorie: "accompagnements", emoji: "", img: "images/menu.png" },
+            { id: 63, nom: "Frites d'Ignames", desc: "Bâtonnets d'igname frits", prix: 1500, categorie: "accompagnements", emoji: "", img: "images/menu.png" },
+            { id: 64, nom: "Frites de Patates Douces", desc: "Patates douces dorées", prix: 1500, categorie: "accompagnements", emoji: "", img: "images/menu.png" },
+            { id: 65, nom: "Riz", desc: "Portion de riz blanc parfumé", prix: 1000, categorie: "accompagnements", emoji: "", img: "images/menu.png" },
+            { id: 66, nom: "Haricot Vert", desc: "Haricots verts sautés au beurre", prix: 1500, categorie: "accompagnements", emoji: "", img: "images/menu.png" },
+            { id: 67, nom: "Pommes de Terre Sautées aux Herbes", desc: "Pommes rissolées assaisonnées", prix: 2500, categorie: "accompagnements", emoji: "", img: "images/menu.png" },
+            { id: 68, nom: "Pommes de Terre Vapeur", desc: "Pommes fondantes à la vapeur", prix: 1500, categorie: "accompagnements", emoji: "", img: "images/menu.png" },
 
             // ── BOISSONS (VRAIS PRIX CLIENT) ──
-            { id: 80, nom: "Bières", desc: "Bock 65cl ou bières locales fraîches", prix: 1500, categorie: "boissons", emoji: "🍺", img: "images/menu.png" },
-            { id: 81, nom: "Sucreries classiques", desc: "Coca, Fanta, Sprite, etc.", prix: 1000, categorie: "boissons", emoji: "🥤", img: "images/menu.png" },
-            { id: 82, nom: "Jus Naturel (Bissap / Gingembre)", desc: "100% fruits frais pressés à la menthe", prix: 3000, categorie: "boissons", emoji: "🍹", img: "images/jus_bissap.jpg" },
-            { id: 83, nom: "Energy Red Bull", desc: "Canette fraîche", prix: 1500, categorie: "boissons", emoji: "⚡", img: "images/menu.png" },
-            { id: 84, nom: "Eau Minérale 1.5L", desc: "Fraîche", prix: 1000, categorie: "boissons", emoji: "💧", img: "images/menu.png" },
-            { id: 85, nom: "Cocktails classiques", desc: "Cocktail alcoolisé ou sans alcool", prix: 3000, categorie: "boissons", emoji: "🍸", img: "images/menu.png" },
-            { id: 86, nom: "Petit Déjeuner Complet", desc: "Pain frais, café/chocolat, œufs, jus", prix: 2500, categorie: "boissons", emoji: "🥐", img: "images/menu.png" },
-            { id: 87, nom: "Café / Thé", desc: "Tasse fumante", prix: 1000, categorie: "boissons", emoji: "☕", img: "images/menu.png" },
-            { id: 88, nom: "Liqueur - Apéritif", desc: "Le verre", prix: 1500, categorie: "boissons", emoji: "🥃", img: "images/menu.png" },
-            { id: 89, nom: "Digestif", desc: "Le verre", prix: 2000, categorie: "boissons", emoji: "🍷", img: "images/menu.png" },
+            { id: 80, nom: "Bières", desc: "Bock 65cl ou bières locales fraîches", prix: 1500, categorie: "boissons", emoji: "", img: "images/menu.png" },
+            { id: 81, nom: "Sucreries classiques", desc: "Coca, Fanta, Sprite, etc.", prix: 1000, categorie: "boissons", emoji: "", img: "images/menu.png" },
+            { id: 82, nom: "Jus Naturel (Bissap / Gingembre)", desc: "100% fruits frais pressés à la menthe", prix: 3000, categorie: "boissons", emoji: "", img: "images/jus_bissap.jpg" },
+            { id: 83, nom: "Energy Red Bull", desc: "Canette fraîche", prix: 1500, categorie: "boissons", emoji: "", img: "images/menu.png" },
+            { id: 84, nom: "Eau Minérale 1.5L", desc: "Fraîche", prix: 1000, categorie: "boissons", emoji: "", img: "images/menu.png" },
+            { id: 85, nom: "Cocktails classiques", desc: "Cocktail alcoolisé ou sans alcool", prix: 3000, categorie: "boissons", emoji: "", img: "images/menu.png" },
+            { id: 86, nom: "Petit Déjeuner Complet", desc: "Pain frais, café/chocolat, œufs, jus", prix: 2500, categorie: "boissons", emoji: "", img: "images/menu.png" },
+            { id: 87, nom: "Café / Thé", desc: "Tasse fumante", prix: 1000, categorie: "boissons", emoji: "", img: "images/menu.png" },
+            { id: 88, nom: "Liqueur - Apéritif", desc: "Le verre", prix: 1500, categorie: "boissons", emoji: "", img: "images/menu.png" },
+            { id: 89, nom: "Digestif", desc: "Le verre", prix: 2000, categorie: "boissons", emoji: "", img: "images/menu.png" },
 
             // ── DESSERTS (VRAIS PRIX CLIENT) ──
-            { id: 90, nom: "Bananes Flambées ou Ananas", desc: "Flambées au rhum", prix: 3000, categorie: "desserts", emoji: "🍌", img: "images/menu.png" },
-            { id: 91, nom: "Ananas Pirogue", desc: "Découpé en pirogue rafraîchissante", prix: 1500, categorie: "desserts", emoji: "🍍", img: "images/menu.png" },
-            { id: 92, nom: "Assiette de Fruits Frais", desc: "Fruits de saison découpés", prix: 2000, categorie: "desserts", emoji: "🍉", img: "images/menu.png" },
-            { id: 93, nom: "Salade de Fruits", desc: "Mélange fruité frais", prix: 2000, categorie: "desserts", emoji: "🍓", img: "images/menu.png" },
-            { id: 94, nom: "Crêpe au Chocolat", desc: "Crêpe maison nappée de chocolat", prix: 3000, categorie: "desserts", emoji: "🥞", img: "images/menu.png" },
+            { id: 90, nom: "Bananes Flambées ou Ananas", desc: "Flambées au rhum", prix: 3000, categorie: "desserts", emoji: "", img: "images/menu.png" },
+            { id: 91, nom: "Ananas Pirogue", desc: "Découpé en pirogue rafraîchissante", prix: 1500, categorie: "desserts", emoji: "", img: "images/menu.png" },
+            { id: 92, nom: "Assiette de Fruits Frais", desc: "Fruits de saison découpés", prix: 2000, categorie: "desserts", emoji: "", img: "images/menu.png" },
+            { id: 93, nom: "Salade de Fruits", desc: "Mélange fruité frais", prix: 2000, categorie: "desserts", emoji: "", img: "images/menu.png" },
+            { id: 94, nom: "Crêpe au Chocolat", desc: "Crêpe maison nappée de chocolat", prix: 3000, categorie: "desserts", emoji: "", img: "images/menu.png" },
 
             // ── CHAMBRES HÔTEL (PHOTOS RÉELLES DU CLIENT) ──
-            { id: 201, nom: "Chambre vue mer", desc: "Climatisée, grand lit, balcon vue mer", prix: 35000, categorie: "chambres", emoji: "🛏️", img: "images/chambre.png" },
-            { id: 202, nom: "Suite mer prestige (N° 101)", desc: "Chambre spacieuse 101, salon, vue océan", prix: 60000, categorie: "chambres", emoji: "🌊", img: "images/101img.png" },
-            { id: 203, nom: "Chambre standard confort", desc: "Calme côté couloir jardin fleuri", prix: 25000, categorie: "chambres", emoji: "🌴", img: "images/couloir des chambres.png" },
-            { id: 204, nom: "Chambre confort N° 101 bis", desc: "Avec salle de bain moderne équipée", prix: 30000, categorie: "chambres", emoji: "🚿", img: "images/101.png" }
+            { id: 201, nom: "Chambre vue mer", desc: "Climatisée, grand lit, balcon vue mer", prix: 35000, categorie: "chambres", emoji: "", img: "images/chambre.png" },
+            { id: 202, nom: "Suite mer prestige (N° 101)", desc: "Chambre spacieuse 101, salon, vue océan", prix: 60000, categorie: "chambres", emoji: "", img: "images/101img.png" },
+            { id: 203, nom: "Chambre standard confort", desc: "Calme côté couloir jardin fleuri", prix: 25000, categorie: "chambres", emoji: "", img: "images/couloir des chambres.png" },
+            { id: 204, nom: "Chambre confort N° 101 bis", desc: "Avec salle de bain moderne équipée", prix: 30000, categorie: "chambres", emoji: "", img: "images/101.png" }
         ];
 
         /* ÉTAT INITIAL DU PANIER : VIDE PAR DÉFAUT (0 ARTICLE) */
@@ -93,7 +93,7 @@
                     const data = await res.json();
                     if (Array.isArray(data) && data.length > 0) {
                         CATALOGUE = data;
-                        console.log("✅ Menu chargé depuis le backend SQLite :", data.length, "plats reçus");
+                        console.log("Menu chargé depuis le backend SQLite :", data.length, "plats reçus");
                         afficherMenu('plats');
                     }
                 }
@@ -261,7 +261,7 @@
                 if (panier.length === 0) {
                     summaryList.innerHTML = `
                         <div style="text-align:center; padding:30px 10px; color:var(--text-muted);">
-                            <div style="font-size:2.2rem; margin-bottom:8px;">🛒</div>
+                            <div style="margin-bottom:8px; color:var(--text-muted);"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg></div>
                             <p style="font-weight:700; color:var(--navy); margin-bottom:4px; font-size:1rem;">Votre panier est vide</p>
                             <p style="font-size:0.85rem; margin-bottom:14px;">Parcourez notre carte et ajoutez vos plats préférés !</p>
                             <button onclick="naviguerVers('menu')" style="background:var(--navy); color:#fff; border:none; padding:9px 18px; border-radius:999px; cursor:pointer; font-weight:700; font-size:0.85rem;">Parcourir le menu</button>
@@ -350,7 +350,7 @@
                     articles: panier.map(item => ({ id: item.id, quantite: item.quantite }))
                 };
 
-                console.log("📤 Envoi commande au backend :", JSON.stringify(payload));
+                console.log("Envoi commande au backend :", JSON.stringify(payload));
 
                 const reponse = await fetch('/api/commandes', {
                     method: 'POST',
@@ -364,14 +364,14 @@
                         numeroCommande = data.reference;
                     }
                     commandeEnvoyee = true;
-                    console.log("✅ Commande enregistrée dans la caisse :", data);
+                    console.log("Commande enregistrée dans la caisse :", data);
                 } else {
                     const errTexte = await reponse.text();
-                    console.error("❌ Erreur serveur (" + reponse.status + ") :", errTexte);
+                    console.error("Erreur serveur (" + reponse.status + ") :", errTexte);
                     alert("Erreur serveur " + reponse.status + " : " + errTexte + "\n\nLa commande n'a pas été envoyée à la caisse.");
                 }
             } catch (err) {
-                console.error("❌ Connexion au serveur impossible :", err.message);
+                console.error("Connexion au serveur impossible :", err.message);
                 alert("Impossible de joindre le serveur.\n\nVérifie que LANCER_LE_SERVEUR.bat est ouvert.\nErreur : " + err.message);
             }
 
@@ -381,17 +381,17 @@
 
             // 3. Construire le message WhatsApp pré-rempli
             let message = `*COMMANDE LE BINGUISS (${numeroCommande})*\n\n`;
-            message += `👤 *Nom :* ${nom}\n`;
-            message += `📞 *Téléphone :* ${tel}\n`;
-            message += `🛵 *Mode :* ${modeCommande === 'livraison' ? 'Livraison à domicile' : 'À emporter'}\n`;
+            message += `*Nom :* ${nom}\n`;
+            message += `*Téléphone :* ${tel}\n`;
+            message += `*Mode :* ${modeCommande === 'livraison' ? 'Livraison à domicile' : 'À emporter'}\n`;
             if (modeCommande === 'livraison' && adresse) {
-                message += `📍 *Adresse :* ${adresse}\n`;
+                message += `*Adresse :* ${adresse}\n`;
             }
             message += `\n*Détail de la commande :*\n`;
             panier.forEach(item => {
                 message += `• ${item.quantite}x ${item.nom} (${formatterPrix(item.prix * item.quantite)} F)\n`;
             });
-            message += `\n💰 *Total :* ${formatterPrix(totalLocal)} FCFA`;
+            message += `\n*Total :* ${formatterPrix(totalLocal)} FCFA`;
 
             const urlWhatsApp = `https://wa.me/${TELEPHONE_WHATSAPP}?text=${encodeURIComponent(message)}`;
             document.getElementById("linkWhatsAppDirect").href = urlWhatsApp;
@@ -428,8 +428,8 @@
 
                 container.innerHTML = `
                     <div class="room-card selected" onclick="selectionnerTable('Terrasse panoramique vue mer', this)">
-                        <div class="room-visual">
-                            <img src="place.png" alt="Terrasse vue mer">
+                        <div class="room-visual" onclick="event.stopPropagation(); ouvrirVisionneuseImage('images/place.png', 'Terrasse panoramique vue mer')">
+                            <img src="images/place.png" alt="Terrasse vue mer">
                         </div>
                         <div class="room-info">
                             <h4 class="room-name">Terrasse panoramique vue mer</h4>
@@ -438,8 +438,8 @@
                         </div>
                     </div>
                     <div class="room-card" onclick="selectionnerTable('Paillote de plage privée', this)">
-                        <div class="room-visual">
-                            <img src="place4.png" alt="Paillote de plage">
+                        <div class="room-visual" onclick="event.stopPropagation(); ouvrirVisionneuseImage('images/place4.png', 'Paillote de plage privée')">
+                            <img src="images/place4.png" alt="Paillote de plage">
                         </div>
                         <div class="room-info">
                             <h4 class="room-name">Paillote de plage privée</h4>
@@ -448,8 +448,8 @@
                         </div>
                     </div>
                     <div class="room-card" onclick="selectionnerTable('Table les pieds dans le sable', this)">
-                        <div class="room-visual">
-                            <img src="place6.png" alt="Table sur le sable">
+                        <div class="room-visual" onclick="event.stopPropagation(); ouvrirVisionneuseImage('images/place6.png', 'Table sur la plage')">
+                            <img src="images/place6.png" alt="Table sur le sable">
                         </div>
                         <div class="room-info">
                             <h4 class="room-name">Table sur la plage</h4>
@@ -463,8 +463,8 @@
                 btn.innerText = 'Réserver cette chambre';
                 container.innerHTML = `
                     <div class="room-card selected" onclick="selectionnerChambre('Chambre vue mer', 35000, this)">
-                        <div class="room-visual">
-                            <img src="chambre.png" alt="Chambre vue mer">
+                        <div class="room-visual" onclick="event.stopPropagation(); ouvrirVisionneuseImage('images/chambre.png', 'Chambre vue mer')">
+                            <img src="images/chambre.png" alt="Chambre vue mer">
                         </div>
                         <div class="room-info">
                             <h4 class="room-name">Chambre vue mer</h4>
@@ -473,8 +473,8 @@
                         </div>
                     </div>
                     <div class="room-card" onclick="selectionnerChambre('Suite mer prestige (N° 101)', 60000, this)">
-                        <div class="room-visual">
-                            <img src="101img.png" alt="Suite mer N° 101">
+                        <div class="room-visual" onclick="event.stopPropagation(); ouvrirVisionneuseImage('images/101img.png', 'Suite mer prestige (N° 101)')">
+                            <img src="images/101img.png" alt="Suite mer N° 101">
                         </div>
                         <div class="room-info">
                             <h4 class="room-name">Suite mer prestige (N° 101)</h4>
@@ -483,8 +483,8 @@
                         </div>
                     </div>
                     <div class="room-card" onclick="selectionnerChambre('Chambre standard confort', 25000, this)">
-                        <div class="room-visual">
-                            <img src="couloir des chambres.png" alt="Chambre standard">
+                        <div class="room-visual" onclick="event.stopPropagation(); ouvrirVisionneuseImage('images/couloir des chambres.png', 'Chambre standard confort')">
+                            <img src="images/couloir des chambres.png" alt="Chambre standard">
                         </div>
                         <div class="room-info">
                             <h4 class="room-name">Chambre standard confort</h4>
@@ -520,21 +520,38 @@
             document.getElementById("summaryBookingTotal").innerText = `${formatterPrix(total)} F`;
         }
 
-        function confirmerReservation() {
+        async function confirmerReservation() {
             if (typeReservation === 'table') {
                 const dateT = document.getElementById("dateTable").value || "Aujourd'hui";
                 const heureT = document.getElementById("heureTable").value;
                 const couvertsT = document.getElementById("couverts").value;
 
+                // Enregistrement dans le backend pour que la caisse voie aussi la réservation
+                try {
+                    await fetch('/api/reservations', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            client_nom: "Client Site Web",
+                            client_telephone: "Via WhatsApp",
+                            type_reservation: "table",
+                            detail: `${tableSelectionnee} (${couvertsT} pers.) à ${heureT}`,
+                            date_arrivee: dateT,
+                            date_depart: ""
+                        })
+                    });
+                } catch (e) {}
+
                 let msg = `*RÉSERVATION DE TABLE LE BINGUISS*\n\n`;
-                msg += `📍 *Emplacement :* ${tableSelectionnee}\n`;
-                msg += `📅 *Date :* ${dateT}\n`;
+                msg += `*Emplacement :* ${tableSelectionnee}\n`;
+                msg += `*Date :* ${dateT}\n`;
                 msg += `⏰ *Heure :* ${heureT}\n`;
-                msg += `👥 *Couverts :* ${couvertsT} personne(s)\n\n`;
+                msg += `*Couverts :* ${couvertsT} personne(s)\n\n`;
                 msg += `Bonjour, je souhaite réserver une table chez vous s'il vous plaît.`;
 
                 const url = `https://wa.me/${TELEPHONE_WHATSAPP}?text=${encodeURIComponent(msg)}`;
                 window.open(url, '_blank');
+                afficherToast("Demande de réservation de table enregistrée !");
                 return;
             }
 
@@ -543,16 +560,84 @@
             const personnes = document.getElementById("nbPersonnes").value;
             const total = chambreSelectionnee.prixNuit * chambreSelectionnee.nuits;
 
+            try {
+                await fetch('/api/reservations', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        client_nom: "Client Site Web",
+                        client_telephone: "Via WhatsApp",
+                        type_reservation: "chambre",
+                        detail: `${chambreSelectionnee.nom} (${personnes} pers., ${formatterPrix(total)} F)`,
+                        date_arrivee: arrivee,
+                        date_depart: depart
+                    })
+                });
+            } catch (e) {}
+
             let msg = `*RÉSERVATION DE SÉJOUR LE BINGUISS*\n\n`;
-            msg += `🏨 *Chambre :* ${chambreSelectionnee.nom}\n`;
-            msg += `📅 *Séjour :* Du ${arrivee} au ${depart} (${chambreSelectionnee.nuits} nuits)\n`;
-            msg += `👥 *Occupants :* ${personnes} personne(s)\n`;
-            msg += `💰 *Montant estimé :* ${formatterPrix(total)} FCFA\n\n`;
+            msg += `*Chambre :* ${chambreSelectionnee.nom}\n`;
+            msg += `*Séjour :* Du ${arrivee} au ${depart} (${chambreSelectionnee.nuits} nuits)\n`;
+            msg += `*Occupants :* ${personnes} personne(s)\n`;
+            msg += `*Montant estimé :* ${formatterPrix(total)} FCFA\n\n`;
             msg += `Bonjour, je souhaite bloquer cette réservation de chambre s'il vous plaît.`;
 
             const url = `https://wa.me/${TELEPHONE_WHATSAPP}?text=${encodeURIComponent(msg)}`;
             window.open(url, '_blank');
+            afficherToast("Demande de réservation de chambre enregistrée !");
         }
+
+        /* ── VISIONNEUSE PHOTO EN GRAND (LIGHTBOX) ── */
+        let indexVisionneuse = 0;
+
+        function getGaleriePhotos() {
+            const cards = document.querySelectorAll('#accueilGallery .gallery-card img');
+            return Array.from(cards).map(img => ({
+                src: img.getAttribute('src'),
+                titre: img.getAttribute('alt') || ''
+            }));
+        }
+
+        function ouvrirVisionneuse(index) {
+            const photos = getGaleriePhotos();
+            if (!photos.length) return;
+            indexVisionneuse = (index + photos.length) % photos.length;
+            afficherPhotoVisionneuse(photos[indexVisionneuse].src, photos[indexVisionneuse].titre, true);
+        }
+
+        function ouvrirVisionneuseImage(src, titre) {
+            afficherPhotoVisionneuse(src, titre || '', false);
+        }
+
+        function afficherPhotoVisionneuse(src, titre, avecFleches) {
+            const lb = document.getElementById('photoLightbox');
+            if (!lb) return;
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxCaption').innerText = titre;
+            lb.querySelectorAll('.lightbox-nav').forEach(btn => {
+                btn.style.display = avecFleches ? 'flex' : 'none';
+            });
+            lb.classList.add('active');
+        }
+
+        function naviguerVisionneuse(delta, event) {
+            if (event) event.stopPropagation();
+            ouvrirVisionneuse(indexVisionneuse + delta);
+        }
+
+        function fermerVisionneuse(event) {
+            if (event && event.target !== event.currentTarget) return;
+            const lb = document.getElementById('photoLightbox');
+            if (lb) lb.classList.remove('active');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const lb = document.getElementById('photoLightbox');
+            if (!lb || !lb.classList.contains('active')) return;
+            if (e.key === 'Escape') fermerVisionneuse();
+            if (e.key === 'ArrowRight') naviguerVisionne(1);
+            if (e.key === 'ArrowLeft') naviguerVisionne(-1);
+        });
 
 
 

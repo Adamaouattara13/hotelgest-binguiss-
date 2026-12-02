@@ -133,6 +133,43 @@
             color: rgba(255, 255, 255, 0.85);
         }
 
+        .hero-logo-center {
+            z-index: 2;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 24px 0;
+        }
+
+        .hero-logo-img {
+            width: min(340px, 85%);
+            max-height: 340px;
+            object-fit: contain;
+            border-radius: 24px;
+            border: 1px solid rgba(201, 169, 110, 0.28);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), 0 0 40px rgba(201, 169, 110, 0.12);
+        }
+
+        @media (max-width: 900px) {
+            .login-wrapper.active {
+                flex-direction: column;
+            }
+            .hero-pane {
+                flex: none;
+                padding: 28px 24px;
+            }
+            .hero-logo-img {
+                width: min(200px, 70%);
+                max-height: 200px;
+            }
+            .form-pane {
+                flex: 1;
+                padding: 32px 24px;
+            }
+        }
+
         .form-pane {
             flex: 0.95;
             background: #f8fafc;
@@ -2336,3 +2373,105 @@
             transition: background 0.15s;
         }
         .btn-produit-ajouter:hover { background: var(--teal-primary-hover); }
+
+        /* ── MODALES COMMANDE SUR PLACE & MENU PHOTOS GÉRANT ── */
+        .modal-produit-box.modal-large {
+            max-width: 620px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .cmd-menu-liste {
+            max-height: 240px;
+            overflow-y: auto;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 8px;
+            margin-bottom: 14px;
+            background: #f8fafc;
+        }
+        .cmd-menu-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border-light);
+            background: #ffffff;
+            border-radius: 8px;
+            margin-bottom: 6px;
+        }
+        .cmd-menu-row:last-child { margin-bottom: 0; }
+        .cmd-menu-info { flex: 1; min-width: 0; }
+        .cmd-menu-nom { font-size: 0.9rem; font-weight: 700; color: var(--text-main); }
+        .cmd-menu-prix { font-size: 0.8rem; color: var(--text-muted); }
+        .cmd-qte-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .cmd-qte-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            background: #ffffff;
+            font-weight: 800;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+        .cmd-qte-btn:hover { background: var(--teal-primary); color: #ffffff; border-color: var(--teal-primary); }
+        .cmd-qte-val { min-width: 22px; text-align: center; font-weight: 700; font-size: 0.92rem; }
+        .cmd-modal-total-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            background: var(--bg-app);
+            border-radius: 10px;
+            margin-bottom: 16px;
+            font-size: 1rem;
+        }
+        .menu-photos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .menu-photo-card {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+        }
+        .menu-photo-thumb {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            background: #e2e8f0;
+        }
+        .menu-photo-body {
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+        }
+        .menu-photo-title { font-size: 0.95rem; font-weight: 700; color: var(--text-main); }
+        .menu-photo-meta { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; }
+        .btn-upload-photo {
+            margin-top: auto;
+            padding: 9px 12px;
+            border-radius: 9px;
+            border: 1px solid var(--teal-primary);
+            background: #ffffff;
+            color: var(--teal-primary);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+        .btn-upload-photo:hover { background: var(--teal-primary); color: #ffffff; }

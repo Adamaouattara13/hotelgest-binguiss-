@@ -846,6 +846,7 @@ function changerOnglet(onglet) {
     } else if (onglet === 'chambres') {
         chScreen.classList.add('active');
         afficherPlanningChambres();
+        chargerReservationsDepuisBackend();
     } else if (onglet === 'stock') {
         stScreen.classList.add('active');
         afficherStock();
@@ -958,9 +959,12 @@ function actionCheckOut() {
 }
 
 function ouvrirNouvelleReservationChambre() {
-    const client = prompt("Nom du client pour la réservation :", "Nouveau client");
-    if (!client) return;
-    afficherToast(`Réservation enregistrée pour ${client} !`);
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('resSurPlaceNom').value = '';
+    document.getElementById('resSurPlaceTel').value = '';
+    document.getElementById('resSurPlaceArrivee').value = today;
+    document.getElementById('resSurPlaceDepart').value = '';
+    document.getElementById('modalNouvelleReservation').classList.add('active');
 }
 
 // ── MODULE GESTION DU STOCK (FIGMA 5) ──
@@ -1075,11 +1079,13 @@ function formatF(n) {
 function changerOngletGerant(onglet) {
     if (roleConnecte !== 'gerant') return; // sécurité d'affichage (le serveur vérifie aussi)
 
-    ['gNavDashboard','gNavStock','gNavRapports'].forEach(id => {
-        document.getElementById(id).classList.remove('active');
+    ['gNavDashboard','gNavStock','gNavMenuPhotos','gNavRapports'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('active');
     });
-    ['gScreenDashboard','gScreenStock','gScreenRapports'].forEach(id => {
-        document.getElementById(id).classList.remove('active');
+    ['gScreenDashboard','gScreenStock','gScreenMenuPhotos','gScreenRapports'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('active');
     });
 
     if (onglet === 'dashboard') {
@@ -1089,6 +1095,10 @@ function changerOngletGerant(onglet) {
         document.getElementById('gNavStock').classList.add('active');
         document.getElementById('gScreenStock').classList.add('active');
         afficherStockGerant();
+    } else if (onglet === 'menu') {
+        document.getElementById('gNavMenuPhotos').classList.add('active');
+        document.getElementById('gScreenMenuPhotos').classList.add('active');
+        chargerMenuGerant();
     } else if (onglet === 'rapports') {
         document.getElementById('gNavRapports').classList.add('active');
         document.getElementById('gScreenRapports').classList.add('active');
@@ -1245,6 +1255,255 @@ function exporterExcel(source) {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     afficherToast('Export Excel (CSV) téléchargé.');
+}
+
+// ══════════════════════════════════════════════════════════
+// COMMANDES SUR PLACE, RÉSERVATIONS EN DIRECT & PHOTOS MENU
+// ══════════════════════════════════════════════════════════
+let menuBackendCache = [];
+let panierSurPlace = {};
+
+async function chargerMenuBackendPourCaisse() {
+    const res = await fetch('/api/caisse/menu', { headers: enteteAuth() });
+    if (res.ok) {
+        menuBackendCache = await res.json();
+    }
+    return menuBackendCache;
+}
+
+async function ouvrirModalNouvelleCommande() {
+    panierSurPlace = {};
+    document.getElementById('cmdSurPlaceClient').value = '';
+    document.getElementById('cmdSurPlaceTel').value = '';
+    document.getElementById('cmdMenuRecherche').value = '';
+    document.getElementById('cmdSurPlaceTotal').innerText = '0 F';
+    document.getElementById('modalNouvelleCommande').classList.add('active');
+    await chargerMenuBackendPourCaisse();
+    afficherMenuModalCommande();
+}
+
+function fermerModalNouvelleCommande(e) {
+    if (e && e.target !== e.currentTarget) return;
+    document.getElementById('modalNouvelleCommande').classList.remove('active');
+}
+
+function afficherMenuModalCommande() {
+    const liste = document.getElementById('cmdMenuListe');
+    if (!liste) return;
+    const filtre = (document.getElementById('cmdMenuRecherche').value || '').toLowerCase().trim();
+    const plats = menuBackendCache.filter(p =>
+        p.disponible !== 0 && p.categorie !== 'chambres' &&
+        (!filtre || p.nom.toLowerCase().includes(filtre) || p.categorie.toLowerCase().includes(filtre))
+    );
+
+    if (plats.length === 0) {
+        liste.innerHTML = '<div style="padding:14px;text-align:center;color:var(--text-muted);">Aucun plat trouvé.</div>';
+        return;
+    }
+
+    liste.innerHTML = plats.map(p => {
+        const qte = panierSurPlace[p.id] || 0;
+        return `
+            <div class="cmd-menu-row">
+                <div class="cmd-menu-info">
+                    <div class="cmd-menu-nom">${p.nom}</div>
+                    <div class="cmd-menu-prix">${Number(p.prix).toLocaleString('fr-FR')} F · ${p.categorie}</div>
+                </div>
+                <div class="cmd-qte-controls">
+                    <button type="button" class="cmd-qte-btn" onclick="changerQteMenuSurPlace(${p.id}, -1)">-</button>
+                    <span class="cmd-qte-val">${qte}</span>
+                    <button type="button" class="cmd-qte-btn" onclick="changerQteMenuSurPlace(${p.id}, 1)">+</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function changerQteMenuSurPlace(platId, delta) {
+    const actuel = panierSurPlace[platId] || 0;
+    const nouveau = Math.max(0, actuel + delta);
+    if (nouveau === 0) delete panierSurPlace[platId];
+    else panierSurPlace[platId] = nouveau;
+
+    let total = 0;
+    Object.entries(panierSurPlace).forEach(([id, qte]) => {
+        const plat = menuBackendCache.find(p => p.id === Number(id));
+        if (plat) total += plat.prix * qte;
+    });
+    document.getElementById('cmdSurPlaceTotal').innerText = Number(total).toLocaleString('fr-FR') + ' F';
+    afficherMenuModalCommande();
+}
+
+async function validerNouvelleCommandeSurPlace() {
+    const type = document.getElementById('cmdSurPlaceType').value;
+    const client = document.getElementById('cmdSurPlaceClient').value.trim();
+    const tel = document.getElementById('cmdSurPlaceTel').value.trim() || 'Sur place';
+    const articles = Object.entries(panierSurPlace).map(([id, quantite]) => ({ id: Number(id), quantite }));
+
+    if (client.length < 2) {
+        afficherToast('Indiquez la table ou le nom du client.');
+        return;
+    }
+    if (articles.length === 0) {
+        afficherToast('Ajoutez au moins un plat à la commande.');
+        return;
+    }
+
+    const res = await fetch('/api/commandes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            client_nom: client,
+            client_telephone: tel,
+            type_commande: type,
+            adresse_ou_table: client,
+            articles
+        })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+        fermerModalNouvelleCommande();
+        afficherToast(`Commande ${data.reference || ''} enregistrée !`);
+        chargerCommandesDepuisBackend();
+    } else {
+        afficherToast(data.erreur || 'Erreur lors de la création de la commande.');
+    }
+}
+
+// ── RÉSERVATIONS EN DIRECT (SITE WEB & SUR PLACE) ──
+async function chargerReservationsDepuisBackend() {
+    if (!jetonSession) return;
+    const tbody = document.getElementById('reservationsLiveTbody');
+    if (!tbody) return;
+
+    try {
+        const res = await fetch('/api/caisse/reservations', { headers: enteteAuth() });
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (!Array.isArray(rows) || rows.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:18px;">Aucune réservation enregistrée pour le moment.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = rows.map(r => {
+            const badge = r.statut === 'confirmee' ? 'paid' : r.statut === 'annulee' ? 'unpaid' : 'unpaid';
+            const label = r.statut === 'confirmee' ? 'Confirmée'
+                        : r.statut === 'terminee'  ? 'Terminée'
+                        : r.statut === 'annulee'   ? 'Annulée'
+                        : 'En attente';
+            const dates = r.date_depart ? `${r.date_arrivee} → ${r.date_depart}` : (r.date_arrivee || 'Aujourd\'hui');
+            return `
+                <tr>
+                    <td><strong>${r.client_nom}</strong><br><small style="color:var(--text-muted);">${r.client_telephone}</small></td>
+                    <td>${r.type_reservation === 'chambre' ? 'Chambre' : 'Table'}</td>
+                    <td>${r.detail}</td>
+                    <td>${dates}</td>
+                    <td><span class="status-badge ${badge}">${label}</span></td>
+                    <td>
+                        <button type="button" class="btn-stock-modifier" onclick="changerStatutReservation(${r.id}, 'confirmee')">Confirmer</button>
+                        <button type="button" class="btn-stock-modifier" style="color:var(--red-text);" onclick="changerStatutReservation(${r.id}, 'annulee')">Annuler</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    } catch (e) {}
+}
+
+async function changerStatutReservation(id, statut) {
+    const res = await fetch(`/api/caisse/reservations/${id}/statut`, {
+        method: 'POST',
+        headers: enteteAuth({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ statut })
+    });
+    if (res.ok) {
+        afficherToast('Statut de réservation mis à jour.');
+        chargerReservationsDepuisBackend();
+    }
+}
+
+function fermerModalNouvelleReservation(e) {
+    if (e && e.target !== e.currentTarget) return;
+    document.getElementById('modalNouvelleReservation').classList.remove('active');
+}
+
+async function validerNouvelleReservationSurPlace() {
+    const type_reservation = document.getElementById('resSurPlaceType').value;
+    const detail = document.getElementById('resSurPlaceDetail').value;
+    const client_nom = document.getElementById('resSurPlaceNom').value.trim();
+    const client_telephone = document.getElementById('resSurPlaceTel').value.trim() || 'Sur place';
+    const date_arrivee = document.getElementById('resSurPlaceArrivee').value;
+    const date_depart = document.getElementById('resSurPlaceDepart').value;
+
+    if (!client_nom) {
+        afficherToast('Indiquez le nom du client.');
+        return;
+    }
+
+    const res = await fetch('/api/reservations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ client_nom, client_telephone, type_reservation, detail, date_arrivee, date_depart })
+    });
+    if (res.ok) {
+        fermerModalNouvelleReservation();
+        afficherToast(`Réservation enregistrée pour ${client_nom} !`);
+        chargerReservationsDepuisBackend();
+    } else {
+        afficherToast('Erreur lors de l\'enregistrement.');
+    }
+}
+
+// ── GESTION DES PHOTOS DU MENU (ESPACE GÉRANT) ──
+async function chargerMenuGerant() {
+    await chargerMenuBackendPourCaisse();
+    afficherMenuPhotosGerant();
+}
+
+function afficherMenuPhotosGerant() {
+    const grid = document.getElementById('gMenuPhotosGrid');
+    if (!grid) return;
+    const filtre = (document.getElementById('gMenuSearch')?.value || '').toLowerCase().trim();
+    const plats = menuBackendCache.filter(p =>
+        !filtre || p.nom.toLowerCase().includes(filtre) || p.categorie.toLowerCase().includes(filtre)
+    );
+
+    grid.innerHTML = plats.map(p => {
+        const imgSrc = p.img ? (p.img.startsWith('images/') ? '/' + p.img : '/images/' + p.img) : '/images/menu.png';
+        return `
+            <div class="menu-photo-card">
+                <img src="${imgSrc}" alt="${p.nom}" class="menu-photo-thumb" onerror="this.src='/images/menu.png'">
+                <div class="menu-photo-body">
+                    <div class="menu-photo-title">${p.nom}</div>
+                    <div class="menu-photo-meta">${p.categorie} · ${Number(p.prix).toLocaleString('fr-FR')} F</div>
+                    <label class="btn-upload-photo">
+                        Changer la photo
+                        <input type="file" accept="image/png,image/jpeg,image/webp" style="display:none;" onchange="televerserPhotoPlat(${p.id}, this)">
+                    </label>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+async function televerserPhotoPlat(platId, input) {
+    const fichier = input.files && input.files[0];
+    if (!fichier) return;
+    const formData = new FormData();
+    formData.append('photo', fichier);
+
+    const res = await fetch(`/api/caisse/menu/${platId}/photo`, {
+        method: 'POST',
+        headers: enteteAuth(),
+        body: formData
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+        const plat = menuBackendCache.find(p => p.id === platId);
+        if (plat) plat.img = data.img;
+        afficherMenuPhotosGerant();
+        afficherToast('Photo du plat mise à jour sur le site !');
+    } else {
+        afficherToast(data.erreur || 'Erreur lors du changement de photo.');
+    }
 }
 
 // ══════════════════════════════════════════════════════════
