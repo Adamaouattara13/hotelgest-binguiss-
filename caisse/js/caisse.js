@@ -29,6 +29,7 @@ function ouvrirSessionLocale(role) {
     }
     chargerCommandesDepuisBackend();
     chargerReservationsDepuisBackend();
+    chargerTablesAjoutees();
 }
 
 function fermerSessionLocale(message) {
@@ -218,7 +219,7 @@ function afficherTables() {
 
         card.innerHTML = `
             <div class="table-card-header">
-                <span class="table-name">${table.nom}</span>
+                <span class="table-name">${echapperHtml(table.nom)}</span>
                 <button type="button" class="btn-edit-table" title="Nommer la table" onclick="ouvrirModalNommer(event, ${table.id})">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
                 </button>
@@ -815,6 +816,98 @@ function lancerImpression() {
     window.print();
 }
 
+// ── NOUVELLE TABLE (bouton + en bas à droite) ──
+const DECALAGE_ID_TABLE_AJOUTEE = 1000; // évite tout conflit avec les 12 tables de base
+
+function nomTableDejaUtilise(nom) {
+    const cherche = nom.trim().toLowerCase();
+    return donneesTables.some(t => t.nom.trim().toLowerCase() === cherche);
+}
+
+// Propose « Table N » avec le numéro suivant le plus grand déjà utilisé
+function proposerNomNouvelleTable() {
+    let max = 0;
+    donneesTables.forEach(t => {
+        const m = /^table\s+(\d+)$/i.exec(t.nom.trim());
+        if (m) max = Math.max(max, parseInt(m[1], 10));
+    });
+    return `Table ${max + 1}`;
+}
+
+function ouvrirModalNouvelleTable() {
+    const champNom = document.getElementById('inputNouvelleTableNom');
+    champNom.value = proposerNomNouvelleTable();
+    document.getElementById('inputNouvelleTablePlaces').value = 4;
+    document.getElementById('modalNouvelleTable').classList.add('active');
+    setTimeout(() => { champNom.focus(); champNom.select(); }, 50);
+}
+
+function fermerModalNouvelleTable(e) {
+    if (e && e.target !== e.currentTarget) return;
+    document.getElementById('modalNouvelleTable').classList.remove('active');
+}
+
+async function creerNouvelleTable() {
+    const nom = document.getElementById('inputNouvelleTableNom').value.trim();
+    const places = parseInt(document.getElementById('inputNouvelleTablePlaces').value, 10);
+
+    if (!nom) { afficherToast('Indiquez le nom de la table.'); return; }
+    if (!Number.isInteger(places) || places < 1 || places > 50) {
+        afficherToast('Le nombre de places doit être entre 1 et 50.');
+        return;
+    }
+    if (nomTableDejaUtilise(nom)) { afficherToast(`Une table nommée "${nom}" existe déjà.`); return; }
+
+    try {
+        const res = await fetch('/api/caisse/tables', {
+            method: 'POST',
+            headers: enteteAuth({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ nom, places })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { afficherToast(data.erreur || 'Impossible de créer la table.'); return; }
+
+        donneesTables.push({
+            id: DECALAGE_ID_TABLE_AJOUTEE + data.id,
+            nom: data.nom, statut: 'free', places: data.places, articles: []
+        });
+        fermerModalNouvelleTable();
+        afficherTables();
+        const grille = document.getElementById('tablesContainer');
+        if (grille && grille.lastElementChild) grille.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        afficherToast(`Table "${data.nom}" ajoutée (${data.places} places).`);
+    } catch (e) {
+        afficherToast('Serveur injoignable. La table n\'a pas été créée.');
+    }
+}
+
+// Récupère les tables créées auparavant (ou depuis un autre appareil)
+async function chargerTablesAjoutees() {
+    if (!jetonSession) return;
+    try {
+        const res = await fetch('/api/caisse/tables', { headers: enteteAuth() });
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (!Array.isArray(rows)) return;
+        let nouvelles = false;
+        rows.forEach(r => {
+            const id = DECALAGE_ID_TABLE_AJOUTEE + r.id;
+            if (!donneesTables.some(t => t.id === id)) {
+                donneesTables.push({ id, nom: r.nom, statut: 'free', places: r.places, articles: [] });
+                nouvelles = true;
+            }
+        });
+        if (nouvelles) afficherTables();
+    } catch (e) {}
+}
+
+['inputNouvelleTableNom', 'inputNouvelleTablePlaces'].forEach(idChamp => {
+    document.getElementById(idChamp).addEventListener('keydown', e => {
+        if (e.key === 'Enter') creerNouvelleTable();
+        else if (e.key === 'Escape') fermerModalNouvelleTable();
+    });
+});
+
 // ── NAVIGATION CAISSE ──
 function changerOnglet(onglet) {
     const items = document.querySelectorAll('.nav-item');
@@ -829,6 +922,8 @@ function changerOnglet(onglet) {
     const stScreen = document.getElementById('stockScreen');
 
     if (tablesGrid) tablesGrid.style.display = 'none';
+    const boutonNouvelleTable = document.getElementById('btnNouvelleTable');
+    if (boutonNouvelleTable) boutonNouvelleTable.style.display = 'none';
     if (kpiGrid) kpiGrid.style.display = 'none';
     if (pageHeader) pageHeader.style.display = 'none';
     if (cmdScreen) cmdScreen.classList.remove('active');
@@ -837,6 +932,7 @@ function changerOnglet(onglet) {
 
     if (onglet === 'tables') {
         tablesGrid.style.display = 'grid';
+        if (boutonNouvelleTable) boutonNouvelleTable.style.display = '';
         kpiGrid.style.display = 'grid';
         if (pageHeader) pageHeader.style.display = '';
     } else if (onglet === 'commandes') {
@@ -904,6 +1000,36 @@ const donneesPlanningChambres = [
 
 let chambreActiveIndex = 1; // Chambre 102 par défaut (Figma)
 
+// Réservations réelles (site web & sur place) reliées au bandeau Check-in / Check-out
+let reservationsCache = [];
+let reservationSelectionneeId = null;
+let planningDemoChoisi = false; // vrai si l'utilisateur a cliqué une case du planning d'exemple
+
+const LIBELLES_STATUT_RESERVATION = {
+    en_attente: 'En attente',
+    confirmee: 'Confirmée',
+    en_sejour: 'En séjour',
+    terminee: 'Terminée',
+    annulee: 'Annulée'
+};
+
+function echapperHtml(valeur) {
+    return String(valeur ?? '').replace(/[&<>"']/g, c => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    ));
+}
+
+function reservationSelectionnee() {
+    return reservationsCache.find(r => r.id === reservationSelectionneeId) || null;
+}
+
+function definirEtatBouton(bouton, actif) {
+    if (!bouton) return;
+    bouton.disabled = !actif;
+    bouton.style.opacity = actif ? '' : '0.45';
+    bouton.style.cursor = actif ? '' : 'not-allowed';
+}
+
 function afficherPlanningChambres() {
     const tbody = document.getElementById('planningChambresTbody');
     if (!tbody) return;
@@ -932,31 +1058,64 @@ function afficherPlanningChambres() {
 
 function selectionnerChambre(idx, jour) {
     chambreActiveIndex = idx;
+    planningDemoChoisi = true;
+    reservationSelectionneeId = null;
     mettreAJourBandeauClientChambre();
+    chargerReservationsDepuisBackend();
     const ch = donneesPlanningChambres[idx];
     afficherToast(`${ch.nom} sélectionnée (${jour})`);
 }
 
 function mettreAJourBandeauClientChambre() {
-    const ch = donneesPlanningChambres[chambreActiveIndex];
     const nameEl = document.getElementById('roomClientName');
     const metaEl = document.getElementById('roomClientMeta');
-    if (ch && ch.client && nameEl && metaEl) {
+    const btnIn = document.querySelector('.btn-checkin');
+    const btnOut = document.querySelector('.btn-checkout');
+    if (!nameEl || !metaEl) return;
+
+    // Réservation réelle sélectionnée dans le tableau : le bandeau lui est relié
+    const r = reservationSelectionnee();
+    if (r) {
+        const dates = r.date_depart
+            ? `${r.date_arrivee} → ${r.date_depart}`
+            : (r.date_arrivee || "Aujourd'hui");
+        nameEl.textContent = `${r.client_nom} · ${r.detail}`;
+        metaEl.textContent = `${LIBELLES_STATUT_RESERVATION[r.statut] || r.statut} · ${dates} · ${r.client_telephone}`;
+        definirEtatBouton(btnIn, r.statut === 'confirmee');
+        definirEtatBouton(btnOut, r.statut === 'en_sejour');
+        return;
+    }
+
+    // Aucune réservation réelle sélectionnée : exemple du planning (comme avant)
+    const ch = donneesPlanningChambres[chambreActiveIndex];
+    if (ch && ch.client) {
         nameEl.innerText = `${ch.client.nom} · ${ch.nom}`;
         metaEl.innerText = `Acompte ${ch.client.acompte} · Solde restant ${ch.client.solde} · ${ch.client.paiement}`;
     }
+    definirEtatBouton(btnIn, true);
+    definirEtatBouton(btnOut, true);
 }
 
 function actionCheckIn() {
+    const r = reservationSelectionnee();
+    if (r) {
+        changerStatutReservation(r.id, 'en_sejour');
+        return;
+    }
     const ch = donneesPlanningChambres[chambreActiveIndex];
     ch.client.solde = "0 F (Réglé)";
     mettreAJourBandeauClientChambre();
-    afficherToast(`Check-in validé pour ${ch.client.nom} (${ch.nom})`);
+    afficherToast(`Arrivée validée pour ${ch.client.nom} (${ch.nom})`);
 }
 
 function actionCheckOut() {
+    const r = reservationSelectionnee();
+    if (r) {
+        changerStatutReservation(r.id, 'terminee');
+        return;
+    }
     const ch = donneesPlanningChambres[chambreActiveIndex];
-    afficherToast(`Check-out effectué avec succès pour ${ch.client.nom} (${ch.nom})`);
+    afficherToast(`Départ enregistré avec succès pour ${ch.client.nom} (${ch.nom})`);
 }
 
 function ouvrirNouvelleReservationChambre() {
@@ -1381,43 +1540,92 @@ async function chargerReservationsDepuisBackend() {
         const res = await fetch('/api/caisse/reservations', { headers: enteteAuth() });
         if (!res.ok) return;
         const rows = await res.json();
-        if (!Array.isArray(rows) || rows.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:18px;">Aucune réservation enregistrée pour le moment.</td></tr>';
-            return;
+        if (!Array.isArray(rows)) return;
+        reservationsCache = rows;
+
+        // La sélection disparaît si la réservation n'existe plus
+        if (reservationSelectionneeId !== null && !rows.some(r => r.id === reservationSelectionneeId)) {
+            reservationSelectionneeId = null;
         }
-        tbody.innerHTML = rows.map(r => {
-            const badge = r.statut === 'confirmee' ? 'paid' : r.statut === 'annulee' ? 'unpaid' : 'unpaid';
-            const label = r.statut === 'confirmee' ? 'Confirmée'
-                        : r.statut === 'terminee'  ? 'Terminée'
-                        : r.statut === 'annulee'   ? 'Annulée'
-                        : 'En attente';
-            const dates = r.date_depart ? `${r.date_arrivee} → ${r.date_depart}` : (r.date_arrivee || 'Aujourd\'hui');
-            return `
-                <tr>
-                    <td><strong>${r.client_nom}</strong><br><small style="color:var(--text-muted);">${r.client_telephone}</small></td>
-                    <td>${r.type_reservation === 'chambre' ? 'Chambre' : 'Table'}</td>
-                    <td>${r.detail}</td>
-                    <td>${dates}</td>
-                    <td><span class="status-badge ${badge}">${label}</span></td>
-                    <td>
-                        <button type="button" class="btn-stock-modifier" onclick="changerStatutReservation(${r.id}, 'confirmee')">Confirmer</button>
-                        <button type="button" class="btn-stock-modifier" style="color:var(--red-text);" onclick="changerStatutReservation(${r.id}, 'annulee')">Annuler</button>
-                    </td>
-                </tr>
-            `;
-        }).join('');
+        // Par défaut, le bandeau montre la première réservation encore active
+        if (reservationSelectionneeId === null && !planningDemoChoisi) {
+            const active = rows.find(r => ['confirmee', 'en_sejour', 'en_attente'].includes(r.statut));
+            if (active) reservationSelectionneeId = active.id;
+        }
+
+        if (rows.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:18px;">Aucune réservation enregistrée pour le moment.</td></tr>';
+        } else {
+            tbody.innerHTML = rows.map(r => {
+                const badge = ['confirmee', 'en_sejour'].includes(r.statut) ? 'paid' : 'unpaid';
+                const label = LIBELLES_STATUT_RESERVATION[r.statut] || echapperHtml(r.statut);
+                const dates = r.date_depart
+                    ? `${r.date_arrivee} → ${r.date_depart}`
+                    : (r.date_arrivee || "Aujourd'hui");
+                const fond = r.id === reservationSelectionneeId ? 'background:#f1f5f9;' : '';
+                return `
+                    <tr style="cursor:pointer;${fond}" onclick="selectionnerReservation(${r.id})">
+                        <td><strong>${echapperHtml(r.client_nom)}</strong><br><small style="color:var(--text-muted);">${echapperHtml(r.client_telephone)}</small></td>
+                        <td>${r.type_reservation === 'chambre' ? 'Chambre' : 'Table'}</td>
+                        <td>${echapperHtml(r.detail)}</td>
+                        <td>${echapperHtml(dates)}</td>
+                        <td><span class="status-badge ${badge}">${label}</span></td>
+                        <td>${boutonsActionReservation(r)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        mettreAJourBandeauClientChambre();
     } catch (e) {}
 }
 
+// Boutons de chaque ligne : ils suivent le cycle en_attente -> confirmee -> en_sejour -> terminee
+function boutonsActionReservation(r) {
+    const estChambre = r.type_reservation === 'chambre';
+    const bouton = (statut, texte, rouge) =>
+        `<button type="button" class="btn-stock-modifier"${rouge ? ' style="color:var(--red-text);"' : ''} onclick="event.stopPropagation(); changerStatutReservation(${r.id}, '${statut}')">${texte}</button>`;
+
+    if (r.statut === 'en_attente') return bouton('confirmee', 'Confirmer') + ' ' + bouton('annulee', 'Annuler', true);
+    if (r.statut === 'confirmee')  return bouton('en_sejour', estChambre ? 'Arrivée' : 'Installer') + ' ' + bouton('annulee', 'Annuler', true);
+    if (r.statut === 'en_sejour')  return bouton('terminee', estChambre ? 'Départ' : 'Libérer');
+    return '<span style="color:var(--text-muted);">—</span>';
+}
+
+function selectionnerReservation(id) {
+    reservationSelectionneeId = id;
+    planningDemoChoisi = false;
+    chargerReservationsDepuisBackend();
+    mettreAJourBandeauClientChambre();
+}
+
+const MESSAGES_STATUT_RESERVATION = {
+    confirmee: 'Réservation confirmée.',
+    en_sejour: 'Arrivée enregistrée pour',
+    terminee: 'Départ enregistré pour',
+    annulee: 'Réservation annulée pour'
+};
+
 async function changerStatutReservation(id, statut) {
-    const res = await fetch(`/api/caisse/reservations/${id}/statut`, {
-        method: 'POST',
-        headers: enteteAuth({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ statut })
-    });
-    if (res.ok) {
-        afficherToast('Statut de réservation mis à jour.');
-        chargerReservationsDepuisBackend();
+    const r = reservationsCache.find(x => x.id === id);
+    try {
+        const res = await fetch(`/api/caisse/reservations/${id}/statut`, {
+            method: 'POST',
+            headers: enteteAuth({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ statut })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+            const base = MESSAGES_STATUT_RESERVATION[statut] || 'Statut de réservation mis à jour.';
+            afficherToast(statut === 'confirmee' || !r ? base : `${base} ${r.client_nom}.`);
+            reservationSelectionneeId = id;
+            planningDemoChoisi = false;
+            await chargerReservationsDepuisBackend();
+        } else {
+            afficherToast(data.erreur || 'Action impossible sur cette réservation.');
+            chargerReservationsDepuisBackend();
+        }
+    } catch (e) {
+        afficherToast('Serveur injoignable. Réessayez.');
     }
 }
 
@@ -1518,4 +1726,5 @@ restaurerSession();
 setInterval(() => {
     chargerCommandesDepuisBackend();
     chargerReservationsDepuisBackend();
+    chargerTablesAjoutees();
 }, 5000);

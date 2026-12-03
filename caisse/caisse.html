@@ -11,6 +11,13 @@
 
     <link rel="stylesheet" href="css/caisse.css">
 
+    <style id="ajout-table">
+        .btn-fab-table { position: fixed; right: 28px; bottom: 28px; width: 60px; height: 60px; border-radius: 50%; border: none; background: #172243; color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 24px rgba(23, 34, 67, 0.35); z-index: 30; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+        .btn-fab-table:hover { transform: scale(1.06); box-shadow: 0 10px 28px rgba(23, 34, 67, 0.45); }
+        .btn-fab-table:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
+        @media (max-width: 700px) { .btn-fab-table { right: 18px; bottom: 18px; } }
+    </style>
+
     <style id="correctifs-connexion">
         #loginScreen.active { position: fixed; inset: 0; z-index: 9000; overflow-y: auto; display: flex; background: #ffffff; }
         #loginScreen .hero-pane, #loginScreen .hero-orb { pointer-events: none; }
@@ -115,6 +122,10 @@
 
             <section class="tables-grid" id="tablesContainer"></section>
 
+            <button type="button" class="btn-fab-table" id="btnNouvelleTable" onclick="ouvrirModalNouvelleTable()" title="Nouvelle table" aria-label="Créer une nouvelle table">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+
             <!-- ECRAN 3 : COMMANDES DU JOUR -->
             <div class="commandes-screen" id="commandesScreen">
                 <header class="page-header" style="margin-bottom:16px">
@@ -192,8 +203,8 @@
                         <p class="booking-client-meta" id="roomClientMeta">Acompte 25 000 F · Solde restant 40 000 F · Mobile money</p>
                     </div>
                     <div class="booking-actions">
-                        <button type="button" class="btn-booking btn-checkin" onclick="actionCheckIn()">Check-in</button>
-                        <button type="button" class="btn-booking btn-checkout" onclick="actionCheckOut()">Check-out</button>
+                        <button type="button" class="btn-booking btn-checkin" onclick="actionCheckIn()">Arrivée</button>
+                        <button type="button" class="btn-booking btn-checkout" onclick="actionCheckOut()">Départ</button>
                     </div>
                 </div>
 
@@ -277,6 +288,29 @@
             <div class="modal-actions">
                 <button type="button" class="btn-modal-cancel" onclick="fermerModalNommer()">Annuler</button>
                 <button type="button" class="btn-modal-save" onclick="sauvegarderNomTable()">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL : NOUVELLE TABLE -->
+    <div class="modal-overlay" id="modalNouvelleTable" onclick="fermerModalNouvelleTable(event)">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <h3 class="modal-title">Nouvelle table</h3>
+            <p class="modal-desc">Ajoutez une table quand toutes les autres sont occupées. Elle sera conservée.</p>
+
+            <div class="modal-input-group">
+                <label class="modal-label" for="inputNouvelleTableNom">Nom de la table</label>
+                <input type="text" id="inputNouvelleTableNom" class="modal-input" placeholder="Ex : Table 13" maxlength="30">
+            </div>
+
+            <div class="modal-input-group" style="margin-top:12px;">
+                <label class="modal-label" for="inputNouvelleTablePlaces">Nombre de places</label>
+                <input type="number" id="inputNouvelleTablePlaces" class="modal-input" value="4" min="1" max="50">
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-modal-cancel" onclick="fermerModalNouvelleTable()">Annuler</button>
+                <button type="button" class="btn-modal-save" onclick="creerNouvelleTable()">Créer la table</button>
             </div>
         </div>
     </div>

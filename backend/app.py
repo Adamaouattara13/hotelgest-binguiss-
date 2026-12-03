@@ -121,6 +121,16 @@ def init_db():
     );
     """)
 
+    # Tables supplémentaires créées depuis la caisse (en plus des 12 tables de base)
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS tables_caisse (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nom TEXT NOT NULL,
+        places INTEGER NOT NULL DEFAULT 4,
+        date_creation TEXT NOT NULL
+    );
+    """)
+
     # Vérifier si le menu est déjà peuplé
     cur.execute("SELECT COUNT(*) FROM menu;")
     count = cur.fetchone()[0]
@@ -206,6 +216,13 @@ def init_db():
         INSERT INTO menu (id, nom, desc, prix, categorie, emoji, img, disponible, stock)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
         """, plats_initiaux)
+
+    # Migration : dates de Check-in / Check-out (ajoutées sans toucher aux réservations existantes)
+    cur.execute("PRAGMA table_info(reservations);")
+    colonnes_res = [r[1] for r in cur.fetchall()]
+    for colonne in ("date_checkin", "date_checkout"):
+        if colonne not in colonnes_res:
+            cur.execute(f"ALTER TABLE reservations ADD COLUMN {colonne} TEXT;")
 
     # Retire les emojis déjà enregistrés dans une base existante
     cur.execute("UPDATE menu SET emoji = '' WHERE emoji IS NOT NULL AND emoji <> '';")
@@ -539,19 +556,95 @@ def caisse_get_reservations():
     return jsonify(res)
 
 
+# Cycle de vie d'une réservation :
+#   en_attente -> confirmee -> en_sejour (Check-in) -> terminee (Check-out)
+#   Une réservation peut être annulée tant que le client n'est pas arrivé.
+TRANSITIONS_RESERVATION = {
+    "en_attente": {"confirmee", "annulee"},
+    "confirmee": {"en_sejour", "annulee"},
+    "en_sejour": {"terminee"},
+    "terminee": set(),
+    "annulee": set(),
+}
+
+
 @app.route("/api/caisse/reservations/<int:res_id>/statut", methods=["POST"])
 @acces_requis()
 def caisse_statut_reservation(res_id):
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     nouveau_statut = data.get("statut")
-    if nouveau_statut not in ("en_attente", "confirmee", "terminee", "annulee"):
+    if nouveau_statut not in TRANSITIONS_RESERVATION:
         return jsonify({"erreur": "Statut de réservation invalide."}), 400
+
     conn = get_db()
     cur = conn.cursor()
-    cur.execute("UPDATE reservations SET statut = ? WHERE id = ?;", (nouveau_statut, res_id))
+    cur.execute("SELECT statut FROM reservations WHERE id = ?;", (res_id,))
+    ligne = cur.fetchone()
+    if not ligne:
+        conn.close()
+        return jsonify({"erreur": "Réservation introuvable."}), 404
+
+    statut_actuel = ligne["statut"]
+    if nouveau_statut not in TRANSITIONS_RESERVATION.get(statut_actuel, set()):
+        conn.close()
+        libelles = {"en_attente": "en attente", "confirmee": "confirmée", "en_sejour": "en séjour",
+                    "terminee": "terminée", "annulee": "annulée"}
+        return jsonify({"erreur": f"Action impossible : la réservation est actuellement {libelles.get(statut_actuel, statut_actuel)}."}), 409
+
+    maintenant = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    if nouveau_statut == "en_sejour":
+        cur.execute("UPDATE reservations SET statut = ?, date_checkin = ? WHERE id = ?;",
+                    (nouveau_statut, maintenant, res_id))
+    elif nouveau_statut == "terminee":
+        cur.execute("UPDATE reservations SET statut = ?, date_checkout = ? WHERE id = ?;",
+                    (nouveau_statut, maintenant, res_id))
+    else:
+        cur.execute("UPDATE reservations SET statut = ? WHERE id = ?;", (nouveau_statut, res_id))
     conn.commit()
     conn.close()
     return jsonify({"succes": True, "id": res_id, "statut": nouveau_statut})
+
+
+# Tables supplémentaires : le caissier peut en créer quand toutes les tables sont occupées
+@app.route("/api/caisse/tables", methods=["GET"])
+@acces_requis()
+def caisse_get_tables():
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("SELECT id, nom, places FROM tables_caisse ORDER BY id;")
+    rows = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return jsonify(rows)
+
+
+@app.route("/api/caisse/tables", methods=["POST"])
+@acces_requis()
+def caisse_creer_table():
+    data = request.get_json(silent=True) or {}
+    nom = str(data.get("nom") or "").strip()
+    try:
+        places = int(data.get("places", 4))
+    except (TypeError, ValueError):
+        places = 0
+
+    if not nom or len(nom) > 30:
+        return jsonify({"erreur": "Le nom de la table est requis (30 caractères maximum)."}), 400
+    if places < 1 or places > 50:
+        return jsonify({"erreur": "Le nombre de places doit être compris entre 1 et 50."}), 400
+
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("SELECT 1 FROM tables_caisse WHERE lower(nom) = lower(?);", (nom,))
+    if cur.fetchone():
+        conn.close()
+        return jsonify({"erreur": f"Une table nommée « {nom} » existe déjà."}), 409
+
+    cur.execute("INSERT INTO tables_caisse (nom, places, date_creation) VALUES (?, ?, ?);",
+                (nom, places, datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
+    conn.commit()
+    table_id = cur.lastrowid
+    conn.close()
+    return jsonify({"succes": True, "id": table_id, "nom": nom, "places": places}), 201
 
 
 # Liste complète du menu pour la caisse et le gérant (inclut photos et disponibilité)
