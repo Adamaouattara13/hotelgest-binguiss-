@@ -296,7 +296,9 @@ function ouvrirTable(id) {
 // ── FIGMA 2d : INSTALLER UN CLIENT / PANIER DE LA TABLE ──
 function ouvrirTiroirInstallation(table) {
     document.getElementById('drawerTableTitle').innerText = table.nom;
-    document.getElementById('drawerMetaInfo').innerText = "Table libre · un client s'installe";
+    document.getElementById('drawerMetaInfo').innerText = table.statut === 'reserved'
+        ? "Table réservée · un client s'installe"
+        : "Table libre · un client s'installe";
 
     document.getElementById('drawerModeInstallation').style.display = 'block';
     document.getElementById('drawerModeConsultation').style.display = 'none';
@@ -445,16 +447,7 @@ function ouvrirTiroirCommande(table) {
         listEl.appendChild(row);
     });
 
-    const btnNonPayee = document.getElementById('btnStatutNonPayee');
-    const btnPayee = document.getElementById('btnStatutPayee');
-
-    if (table.statut === 'paid') {
-        btnPayee.classList.remove('inactive');
-        btnNonPayee.classList.add('inactive');
-    } else {
-        btnNonPayee.classList.remove('inactive');
-        btnPayee.classList.add('inactive');
-    }
+    mettreAJourPastillesStatutTable(table.statut);
 
     document.getElementById('drawerTotalAmount').innerText = formatPrix(calculerTotalTable(table));
 
@@ -468,25 +461,29 @@ function fermerTiroirCommande() {
     panierEnCours = [];
 }
 
-function changerStatutCommande(estPaye) {
+// ── STATUT DE LA TABLE : Non payée / Payée / Réservée ──
+function mettreAJourPastillesStatutTable(statut) {
+    const pastilles = {
+        unpaid: document.getElementById('btnStatutNonPayee'),
+        paid: document.getElementById('btnStatutPayee'),
+        reserved: document.getElementById('btnStatutReservee')
+    };
+    // Par défaut (statut inconnu), on se comporte comme « Non payée »
+    const actif = pastilles[statut] ? statut : 'unpaid';
+    Object.keys(pastilles).forEach(cle => {
+        if (pastilles[cle]) pastilles[cle].classList.toggle('inactive', cle !== actif);
+    });
+}
+
+const LIBELLES_STATUT_TABLE = { unpaid: 'NON PAYÉE', paid: 'PAYÉE', reserved: 'RÉSERVÉE' };
+
+function changerStatutTable(statut) {
     const table = donneesTables.find(t => t.id === tableEnCoursId);
-    if (!table) return;
+    if (!table || !LIBELLES_STATUT_TABLE[statut]) return;
 
-    table.statut = estPaye ? 'paid' : 'unpaid';
-
-    const btnNonPayee = document.getElementById('btnStatutNonPayee');
-    const btnPayee = document.getElementById('btnStatutPayee');
-
-    if (estPaye) {
-        btnPayee.classList.remove('inactive');
-        btnNonPayee.classList.add('inactive');
-        afficherToast(`Statut mis à jour : ${table.nom} est PAYÉE`);
-    } else {
-        btnNonPayee.classList.remove('inactive');
-        btnPayee.classList.add('inactive');
-        afficherToast(`Statut mis à jour : ${table.nom} est NON PAYÉE`);
-    }
-
+    table.statut = statut;
+    mettreAJourPastillesStatutTable(statut);
+    afficherToast(`Statut mis à jour : ${table.nom} est ${LIBELLES_STATUT_TABLE[statut]}`);
     afficherTables();
 }
 

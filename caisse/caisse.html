@@ -11,6 +11,11 @@
 
     <link rel="stylesheet" href="css/caisse.css">
 
+    <style id="statut-table">
+        .status-pill-btn.pill-reserved { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+        .status-pill-btn.pill-reserved.inactive { background: transparent; color: #64748b; border: 1px solid #e2e8f0; }
+    </style>
+
     <style id="ajout-table">
         .btn-fab-table { position: fixed; right: 28px; bottom: 28px; width: 60px; height: 60px; border-radius: 50%; border: none; background: #172243; color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 24px rgba(23, 34, 67, 0.35); z-index: 30; transition: transform 0.15s ease, box-shadow 0.15s ease; }
         .btn-fab-table:hover { transform: scale(1.06); box-shadow: 0 10px 28px rgba(23, 34, 67, 0.45); }
@@ -353,10 +358,11 @@
 
         <div>
             <div class="drawer-status-section" id="drawerStatusSection">
-                <div class="drawer-section-label">Statut de la commande</div>
+                <div class="drawer-section-label">Statut de la table</div>
                 <div class="status-pills-row">
-                    <button type="button" class="status-pill-btn pill-unpaid" id="btnStatutNonPayee" onclick="changerStatutCommande(false)">Non payée</button>
-                    <button type="button" class="status-pill-btn pill-paid inactive" id="btnStatutPayee" onclick="changerStatutCommande(true)">Payée</button>
+                    <button type="button" class="status-pill-btn pill-unpaid" id="btnStatutNonPayee" onclick="changerStatutTable('unpaid')">Non payée</button>
+                    <button type="button" class="status-pill-btn pill-paid inactive" id="btnStatutPayee" onclick="changerStatutTable('paid')">Payée</button>
+                    <button type="button" class="status-pill-btn pill-reserved inactive" id="btnStatutReservee" onclick="changerStatutTable('reserved')">Réservée</button>
                 </div>
             </div>
 
