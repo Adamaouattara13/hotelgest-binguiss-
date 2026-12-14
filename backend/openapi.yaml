@@ -1,0 +1,714 @@
+swagger: "2.0"
+info:
+  title: API Le Binguiss
+  version: "1.0"
+  description: |
+    API du site client et de la caisse du restaurant-hôtel Le Binguiss (Grand-Bassam).
+
+    **Routes protégées (caisse / gérant)** : appelez d'abord `POST /api/auth/login`,
+    copiez le `jeton` reçu, cliquez sur **Authorize** et écrivez `Bearer ` suivi du jeton.
+    Le jeton est valable 12 heures.
+
+    Les routes marquées « gérant » renvoient 403 pour un compte caissier.
+basePath: /
+schemes:
+  - http
+consumes:
+  - application/json
+produces:
+  - application/json
+
+securityDefinitions:
+  Bearer:
+    type: apiKey
+    name: Authorization
+    in: header
+    description: "Écrire : Bearer <jeton>"
+
+tags:
+  - name: Site client
+    description: Routes publiques utilisées par le site web
+  - name: Authentification
+    description: Connexion du caissier ou du gérant
+  - name: Caisse - Commandes
+    description: Commandes reçues et statut de paiement
+  - name: Caisse - Réservations
+    description: Réservations de chambres et de tables
+  - name: Caisse - Tables
+    description: Tables créées depuis la caisse
+  - name: Caisse - Menu
+    description: Menu et photos des plats
+  - name: Gérant
+    description: Routes réservées au gérant
+
+paths:
+  /api/menu:
+    get:
+      tags: [Site client]
+      summary: Liste des plats, boissons et chambres disponibles
+      description: Menu affiché sur le site client (uniquement les éléments disponibles).
+      parameters:
+        - in: query
+          name: categorie
+          type: string
+          required: false
+          enum: [plats, entrees, accompagnements, boissons, desserts, chambres]
+          description: Filtrer par catégorie
+      responses:
+        "200":
+          description: Liste du menu
+          schema:
+            type: array
+            items:
+              $ref: "#/definitions/Plat"
+
+  /api/commandes:
+    post:
+      tags: [Site client]
+      summary: Enregistrer une commande
+      description: |
+        Envoyée par le site client, ou par la caisse pour une commande sur place / à emporter.
+        Les prix ne viennent jamais du navigateur : le serveur relit chaque prix dans la base
+        et calcule lui-même le total.
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            $ref: "#/definitions/NouvelleCommande"
+      responses:
+        "201":
+          description: Commande enregistrée
+          schema:
+            type: object
+            properties:
+              succes:
+                type: boolean
+                example: true
+              message:
+                type: string
+                example: Commande enregistrée avec succès !
+              reference:
+                type: string
+                example: CMD-20261203
+              total:
+                type: integer
+                example: 15000
+              statut:
+                type: string
+                example: nouvelle
+        "400":
+          description: |
+            Données refusées : nom de moins de 2 caractères, téléphone de moins de 6 caractères,
+            panier vide, quantité hors de 1 à 100, plat inexistant ou indisponible.
+          schema:
+            $ref: "#/definitions/Erreur"
+
+  /api/reservations:
+    post:
+      tags: [Site client]
+      summary: Enregistrer une réservation
+      description: Envoyée par le site client, ou par la caisse pour une réservation prise à la réception. Le statut initial est « en_attente ».
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            $ref: "#/definitions/NouvelleReservation"
+      responses:
+        "201":
+          description: Réservation enregistrée
+          schema:
+            type: object
+            properties:
+              succes:
+                type: boolean
+                example: true
+              id:
+                type: integer
+                example: 7
+              message:
+                type: string
+                example: Réservation enregistrée !
+        "400":
+          description: Nom ou téléphone manquant
+          schema:
+            $ref: "#/definitions/Erreur"
+
+  /api/auth/login:
+    post:
+      tags: [Authentification]
+      summary: Se connecter (caissier ou gérant)
+      description: |
+        Envoyer soit `role` (caissier ou gerant), soit `identifiant` (caisse.binguiss ou gerant.binguiss),
+        avec le mot de passe. Après 5 échecs depuis la même adresse IP en 5 minutes, la connexion est bloquée.
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            required: [mot_de_passe]
+            properties:
+              role:
+                type: string
+                enum: [caissier, gerant]
+              identifiant:
+                type: string
+                enum: [caisse.binguiss, gerant.binguiss]
+              mot_de_passe:
+                type: string
+      responses:
+        "200":
+          description: Connexion réussie
+          schema:
+            type: object
+            properties:
+              succes:
+                type: boolean
+                example: true
+              role:
+                type: string
+                enum: [caissier, gerant]
+              identifiant:
+                type: string
+                example: caisse.binguiss
+              jeton:
+                type: string
+                description: À utiliser dans l'en-tête Authorization (Bearer)
+              expire_dans_secondes:
+                type: integer
+                example: 43200
+        "401":
+          description: Identifiant ou mot de passe incorrect
+          schema:
+            $ref: "#/definitions/Erreur"
+        "429":
+          description: Trop de tentatives, réessayer dans quelques minutes
+          schema:
+            $ref: "#/definitions/Erreur"
+
+  /api/auth/moi:
+    get:
+      tags: [Authentification]
+      summary: Vérifier la session en cours
+      description: Utilisée par la caisse au chargement pour savoir si le jeton est encore valide.
+      security:
+        - Bearer: []
+      responses:
+        "200":
+          description: Session valide
+          schema:
+            type: object
+            properties:
+              connecte:
+                type: boolean
+                example: true
+              role:
+                type: string
+                enum: [caissier, gerant]
+        "401":
+          description: Jeton absent, invalide ou expiré
+          schema:
+            type: object
+            properties:
+              connecte:
+                type: boolean
+                example: false
+
+  /api/caisse/commandes:
+    get:
+      tags: [Caisse - Commandes]
+      summary: Les 50 dernières commandes
+      description: Rafraîchie toutes les 5 secondes par la caisse. Gérant et caissier.
+      security:
+        - Bearer: []
+      responses:
+        "200":
+          description: Liste des commandes (la plus récente en premier)
+          schema:
+            type: array
+            items:
+              $ref: "#/definitions/Commande"
+        "401":
+          description: Connexion requise ou session expirée
+          schema:
+            $ref: "#/definitions/Erreur"
+
+  /api/caisse/commandes/{cmd_id}/statut:
+    post:
+      tags: [Caisse - Commandes]
+      summary: Changer le statut d'une commande
+      description: Gérant et caissier. Seul le gérant peut annuler une commande.
+      security:
+        - Bearer: []
+      parameters:
+        - in: path
+          name: cmd_id
+          type: integer
+          required: true
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            required: [statut]
+            properties:
+              statut:
+                type: string
+                enum: [nouvelle, en_preparation, prete, payee, annulee]
+                description: "nouvelle = non payée, payee = payée"
+      responses:
+        "200":
+          description: Statut mis à jour
+          schema:
+            type: object
+            properties:
+              succes:
+                type: boolean
+                example: true
+              commande_id:
+                type: integer
+              nouveau_statut:
+                type: string
+        "400":
+          description: Statut non valide
+          schema:
+            $ref: "#/definitions/Erreur"
+        "401":
+          description: Connexion requise ou session expirée
+          schema:
+            $ref: "#/definitions/Erreur"
+        "403":
+          description: Annulation réservée au gérant
+          schema:
+            $ref: "#/definitions/Erreur"
+
+  /api/caisse/chiffre-affaires:
+    get:
+      tags: [Gérant]
+      summary: Chiffre d'affaires payé du jour (gérant)
+      description: Somme des commandes au statut « payee » créées aujourd'hui.
+      security:
+        - Bearer: []
+      responses:
+        "200":
+          description: Chiffre d'affaires du jour
+          schema:
+            type: object
+            properties:
+              date:
+                type: string
+                example: "2026-12-03"
+              ca_paye_jour:
+                type: integer
+                description: Total en francs CFA
+                example: 312000
+              nb_commandes_payees:
+                type: integer
+                example: 14
+        "401":
+          description: Connexion requise ou session expirée
+          schema:
+            $ref: "#/definitions/Erreur"
+        "403":
+          description: Accès réservé au gérant
+          schema:
+            $ref: "#/definitions/Erreur"
+
+  /api/caisse/reservations:
+    get:
+      tags: [Caisse - Réservations]
+      summary: Les 50 dernières réservations (site web et sur place)
+      description: Gérant et caissier.
+      security:
+        - Bearer: []
+      responses:
+        "200":
+          description: Liste des réservations (la plus récente en premier)
+          schema:
+            type: array
+            items:
+              $ref: "#/definitions/Reservation"
+        "401":
+          description: Connexion requise ou session expirée
+          schema:
+            $ref: "#/definitions/Erreur"
+
+  /api/caisse/reservations/{res_id}/statut:
+    post:
+      tags: [Caisse - Réservations]
+      summary: Faire avancer une réservation (confirmer, arrivée, départ, annuler)
+      description: |
+        Cycle : en_attente → confirmee → en_sejour (Arrivée) → terminee (Départ).
+        Une réservation peut être annulée tant que le client n'est pas arrivé (en attente ou confirmée).
+        L'heure de l'arrivée et du départ est enregistrée.
+      security:
+        - Bearer: []
+      parameters:
+        - in: path
+          name: res_id
+          type: integer
+          required: true
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            required: [statut]
+            properties:
+              statut:
+                type: string
+                enum: [confirmee, en_sejour, terminee, annulee]
+      responses:
+        "200":
+          description: Statut mis à jour
+          schema:
+            type: object
+            properties:
+              succes:
+                type: boolean
+                example: true
+              id:
+                type: integer
+              statut:
+                type: string
+        "400":
+          description: Statut de réservation invalide
+          schema:
+            $ref: "#/definitions/Erreur"
+        "401":
+          description: Connexion requise ou session expirée
+          schema:
+            $ref: "#/definitions/Erreur"
+        "404":
+          description: Réservation introuvable
+          schema:
+            $ref: "#/definitions/Erreur"
+        "409":
+          description: Action impossible à ce stade (par exemple Arrivée sur une réservation non confirmée)
+          schema:
+            $ref: "#/definitions/Erreur"
+
+  /api/caisse/tables:
+    get:
+      tags: [Caisse - Tables]
+      summary: Liste des tables créées depuis la caisse
+      description: Tables ajoutées en plus des 12 tables de base. Gérant et caissier.
+      security:
+        - Bearer: []
+      responses:
+        "200":
+          description: Tables ajoutées
+          schema:
+            type: array
+            items:
+              $ref: "#/definitions/Table"
+        "401":
+          description: Connexion requise ou session expirée
+          schema:
+            $ref: "#/definitions/Erreur"
+    post:
+      tags: [Caisse - Tables]
+      summary: Créer une nouvelle table
+      security:
+        - Bearer: []
+      parameters:
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            required: [nom, places]
+            properties:
+              nom:
+                type: string
+                maxLength: 30
+                example: Table 13
+              places:
+                type: integer
+                minimum: 1
+                maximum: 50
+                example: 4
+      responses:
+        "201":
+          description: Table créée
+          schema:
+            type: object
+            properties:
+              succes:
+                type: boolean
+                example: true
+              id:
+                type: integer
+              nom:
+                type: string
+              places:
+                type: integer
+        "400":
+          description: Nom vide ou trop long, ou nombre de places hors de 1 à 50
+          schema:
+            $ref: "#/definitions/Erreur"
+        "401":
+          description: Connexion requise ou session expirée
+          schema:
+            $ref: "#/definitions/Erreur"
+        "409":
+          description: Une table avec ce nom existe déjà
+          schema:
+            $ref: "#/definitions/Erreur"
+
+  /api/caisse/menu:
+    get:
+      tags: [Caisse - Menu]
+      summary: Menu complet pour la caisse et le gérant
+      description: Inclut les photos et la disponibilité, y compris les éléments indisponibles. Gérant et caissier.
+      security:
+        - Bearer: []
+      responses:
+        "200":
+          description: Liste du menu
+          schema:
+            type: array
+            items:
+              $ref: "#/definitions/Plat"
+        "401":
+          description: Connexion requise ou session expirée
+          schema:
+            $ref: "#/definitions/Erreur"
+
+  /api/caisse/menu/{plat_id}/photo:
+    post:
+      tags: [Gérant]
+      summary: Changer la photo d'un plat (gérant)
+      description: La nouvelle photo apparaît aussitôt sur le site client.
+      security:
+        - Bearer: []
+      consumes:
+        - multipart/form-data
+      parameters:
+        - in: path
+          name: plat_id
+          type: integer
+          required: true
+        - in: formData
+          name: photo
+          type: file
+          required: true
+          description: Image PNG, JPG, JPEG ou WEBP
+      responses:
+        "200":
+          description: Photo mise à jour
+          schema:
+            type: object
+            properties:
+              succes:
+                type: boolean
+                example: true
+              plat_id:
+                type: integer
+              img:
+                type: string
+                example: images/plats/plat_1_1796282626.jpg
+        "400":
+          description: Fichier absent, nom vide ou format non autorisé
+          schema:
+            $ref: "#/definitions/Erreur"
+        "401":
+          description: Connexion requise ou session expirée
+          schema:
+            $ref: "#/definitions/Erreur"
+        "403":
+          description: Accès réservé au gérant
+          schema:
+            $ref: "#/definitions/Erreur"
+        "404":
+          description: Plat introuvable
+          schema:
+            $ref: "#/definitions/Erreur"
+
+definitions:
+  Erreur:
+    type: object
+    properties:
+      erreur:
+        type: string
+        example: Connexion requise ou session expirée.
+
+  Plat:
+    type: object
+    properties:
+      id:
+        type: integer
+        example: 1
+      nom:
+        type: string
+        example: Capitaine / Bar / Daurade Braisé
+      desc:
+        type: string
+        example: Poisson frais du jour braisé avec alloco
+      prix:
+        type: integer
+        description: Prix en francs CFA (par nuit pour une chambre)
+        example: 8000
+      categorie:
+        type: string
+        enum: [plats, entrees, accompagnements, boissons, desserts, chambres]
+      img:
+        type: string
+        example: poisson_braise.jpg
+      stock:
+        type: integer
+        example: 15
+      disponible:
+        type: integer
+        description: 1 = disponible, 0 = indisponible
+        example: 1
+      emoji:
+        type: string
+
+  NouvelleCommande:
+    type: object
+    required: [client_nom, client_telephone, articles]
+    properties:
+      client_nom:
+        type: string
+        minLength: 2
+        example: Koné Awa
+      client_telephone:
+        type: string
+        minLength: 6
+        example: "07 12 34 56 78"
+      type_commande:
+        type: string
+        description: Par défaut « livraison »
+        example: sur_place
+        enum: [sur_place, emporter, livraison]
+      adresse_ou_table:
+        type: string
+        example: Table 4
+      articles:
+        type: array
+        items:
+          type: object
+          required: [id, quantite]
+          properties:
+            id:
+              type: integer
+              description: Identifiant du plat (voir /api/menu)
+              example: 3
+            quantite:
+              type: integer
+              minimum: 1
+              maximum: 100
+              example: 2
+
+  Commande:
+    type: object
+    properties:
+      id:
+        type: integer
+      reference:
+        type: string
+        example: CMD-20261203
+      client_nom:
+        type: string
+      client_telephone:
+        type: string
+      type_commande:
+        type: string
+        enum: [sur_place, emporter, livraison]
+      adresse_ou_table:
+        type: string
+      total:
+        type: integer
+        description: Total en francs CFA
+      statut:
+        type: string
+        enum: [nouvelle, en_preparation, prete, payee, annulee]
+      date_creation:
+        type: string
+        example: "2026-12-03 12:40:15"
+      articles:
+        type: array
+        items:
+          type: object
+          properties:
+            plat_nom:
+              type: string
+            quantite:
+              type: integer
+            prix_unitaire:
+              type: integer
+            sous_total:
+              type: integer
+
+  NouvelleReservation:
+    type: object
+    required: [client_nom, client_telephone]
+    properties:
+      client_nom:
+        type: string
+        example: M. Bamba
+      client_telephone:
+        type: string
+        example: "07 12 34 56 78"
+      type_reservation:
+        type: string
+        description: Par défaut « chambre »
+        enum: [chambre, table]
+      detail:
+        type: string
+        description: Chambre ou emplacement choisi
+        example: Chambre vue mer (35 000 F/nuit)
+      date_arrivee:
+        type: string
+        description: Format AAAA-MM-JJ
+        example: "2026-12-10"
+      date_depart:
+        type: string
+        description: Format AAAA-MM-JJ (vide pour une table)
+        example: "2026-12-12"
+
+  Reservation:
+    type: object
+    properties:
+      id:
+        type: integer
+      client_nom:
+        type: string
+      client_telephone:
+        type: string
+      type_reservation:
+        type: string
+        enum: [chambre, table]
+      detail:
+        type: string
+      date_arrivee:
+        type: string
+      date_depart:
+        type: string
+      statut:
+        type: string
+        enum: [en_attente, confirmee, en_sejour, terminee, annulee]
+      date_creation:
+        type: string
+        example: "2026-12-03 12:40:15"
+      date_checkin:
+        type: string
+        description: Heure de l'arrivée enregistrée à la caisse
+      date_checkout:
+        type: string
+        description: Heure du départ enregistrée à la caisse
+
+  Table:
+    type: object
+    properties:
+      id:
+        type: integer
+      nom:
+        type: string
+        example: Table 13
+      places:
+        type: integer
+        example: 4

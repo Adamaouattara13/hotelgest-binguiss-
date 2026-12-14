@@ -1,4 +1,4 @@
-from dotenv import load_dotenv
+﻿from dotenv import load_dotenv
 load_dotenv()
 """
 Backend Flask pour Le Binguiss (Restaurant & Hôtel à Grand-Bassam)
@@ -51,6 +51,25 @@ MAX_ECHECS = 5
 FENETRE_ECHECS = 300
 
 app = Flask(__name__)
+
+# ── DOCUMENTATION SWAGGER : page http://127.0.0.1:5000/apidocs/ ──
+# Le contenu de la documentation est dans le fichier backend/openapi.yaml
+try:
+    import yaml
+    from flasgger import Swagger
+
+    _modele_swagger = {"swagger": "2.0", "info": {"title": "API Le Binguiss", "version": "1.0"}}
+    _chemin_openapi = os.path.join(BACKEND_DIR, "openapi.yaml")
+    if os.path.isfile(_chemin_openapi):
+        with open(_chemin_openapi, encoding="utf-8") as _fichier_openapi:
+            _modele_swagger = yaml.safe_load(_fichier_openapi)
+    else:
+        print("Swagger : fichier openapi.yaml introuvable dans le dossier backend.")
+
+    app.config["SWAGGER"] = {"title": "API Le Binguiss", "uiversion": 3}
+    swagger = Swagger(app, template=_modele_swagger)
+except ImportError:
+    print("Swagger désactivé : installez flasgger avec la commande  pip install flasgger")
 
 # ── INITIALISATION DE LA BASE DE DONNÉES SQLITE ──
 def get_db():
@@ -297,7 +316,7 @@ def auth_login():
         identifiant = ROLE_VERS_IDENTIFIANT.get((data.get("role") or "").strip().lower(), "")
 
     compte = UTILISATEURS.get(identifiant)
-    if not compte or not check_password_hash(compte["hash"], mot_de_passe):
+    if not compte or not mot_de_passe or not check_password_hash(compte["hash"], mot_de_passe):
         ECHECS.setdefault(ip, []).append(time.time())
         return jsonify({"erreur": "Identifiant ou mot de passe incorrect."}), 401
 
@@ -740,9 +759,11 @@ if __name__ == "__main__":
     print("==================================================")
     print("Serveur Le Binguiss démarré !")
     print("   • Site client : http://127.0.0.1:5000/")
+    print("   • Téléphone   : http://<adresse IPv4 du PC>:5000/  (même Wi-Fi)")
     print("   • Caisse      : http://127.0.0.1:5000/caisse")
     print("   • API Menu    : http://127.0.0.1:5000/api/menu")
+    print("   • Documentation API (Swagger) : http://127.0.0.1:5000/apidocs/")
     print("   • Comptes     : caisse.binguiss (caissier) / gerant.binguiss (gérant)")
     print("   • Ancien code : " + ("ACTIF (à désactiver plus tard)" if ACCEPTER_ANCIEN_CODE else "désactivé"))
     print("==================================================")
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    app.run(host="0.0.0.0", port=5000, debug=False)
